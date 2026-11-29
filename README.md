@@ -4,13 +4,13 @@ Guia de Python em ordem, com 28 lições e 84 exercícios corrigidos automaticam
 
 **Site:** https://jornalolhe.github.io/python-do-zero/
 
-## Como fazer os exercícios
+## Como fazer a prova de cada lição
 
 1. Abra a lição no Colab pela tabela abaixo.
-2. Rode a célula **▶️ Rode primeiro**.
-3. Escreva o código abaixo de `%%corrigir` e rode: ✅ funciona ou ❌ com o motivo.
+2. Aperte o ▶️ do primeiro bloco (uma vez).
+3. Escreva o código abaixo da pergunta e rode: ✅ certo ou ❌ com o motivo.
 
-Travou? Rode `resposta(1)` em uma célula nova.
+Não apague a linha da pergunta. Travou? Rode `resposta(1)` em uma célula nova.
 
 ## Lições
 
