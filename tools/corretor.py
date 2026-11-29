@@ -1,8 +1,8 @@
-#@title ▶️ Rode esta célula primeiro (corretor) { display-mode: "form" }
+# Corretor dos exercícios (arquivo gerado: tools/nb.py)
 import ast, asyncio, base64, builtins, contextlib, inspect, io, json, os, re, sys, tempfile, threading, time, unicodedata
 from IPython.core.magic import register_cell_magic
-_EX = json.loads(base64.b64decode("__DADOS__"))
-_OK = set()
+_TUDO = json.loads(base64.b64decode("__DADOS__"))
+_EX, _OK = {}, set()
 
 class _Parar(BaseException):
     pass
@@ -106,4 +106,8 @@ def corrigir(linha, celula):
 def resposta(n):
     print(_EX[str(n)]["resposta"])
 
-print("Corretor pronto. Agora faça os exercícios.")
+def iniciar(licao):
+    _EX.clear()
+    _EX.update(_TUDO[str(licao)])
+    _OK.clear()
+    print("Pronto! Faça os exercícios.")
