@@ -7,8 +7,10 @@ Guia de Python em ordem, com 28 lições e 84 exercícios corrigidos automaticam
 ## Como fazer os exercícios
 
 1. Abra a lição no Colab pela tabela abaixo.
-2. Rode a célula do corretor.
+2. Rode a célula **▶️ Rode primeiro**.
 3. Escreva o código abaixo de `%%corrigir` e rode: ✅ funciona ou ❌ com o motivo.
+
+Travou? Rode `resposta(1)` em uma célula nova.
 
 ## Lições
 
@@ -46,7 +48,8 @@ Guia de Python em ordem, com 28 lições e 84 exercícios corrigidos automaticam
 ## Estrutura
 
 - `index.html`: o site do guia
-- `notebooks/`: um caderno por assunto
+- `notebooks/`: um caderno de exercícios por assunto
+- `corretor.py`: corretor carregado pelos cadernos (gerado)
 - `tools/`: scripts que geram o site e os cadernos
 
 Para gerar de novo: `python tools/build.py` e `python tools/nb.py`.
