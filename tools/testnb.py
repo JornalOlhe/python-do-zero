@@ -10,7 +10,7 @@ for i,f in enumerate(sorted(glob.glob('../notebooks/*.ipynb')),1):
     nb.cells[0].source=f"exec(open({local!r},encoding='utf-8').read()); iniciar({i})"
     for c in list(nb.cells):
         if c.source.startswith('# '):
-            c.source=c.source+E[i][k][1];k+=1
+            c.source=c.source.rstrip('\n')+'\n'+E[i][k][1];k+=1
     for w in ("# nada","print('x')"):
         for n in (1,2,3): nb.cells.append(nbformat.v4.new_code_cell(f"assert not _avaliar('{n}', {w!r})[0]"))
     NotebookClient(nb,timeout=60,allow_errors=True).execute()

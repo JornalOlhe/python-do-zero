@@ -13,8 +13,30 @@ def _limpo(s):
     s = re.sub(r"(\d)\.0\b", r"\1", s)
     return "\n".join(" ".join(l.split()) for l in s.strip().splitlines() if l.strip())
 
-def _requisitos(codigo, exigir):
-    nos = list(ast.walk(ast.parse(codigo)))
+def _sem_dados(arvore, preparo):
+    """Tira do começo as variáveis já prontas na célula, para o teste usar os valores dele."""
+    base = ast.parse(preparo).body
+    prontas = [ast.dump(s) for s in base]
+    def alvos(s):
+        for t in getattr(s, "targets", []):
+            yield from (t.elts if isinstance(t, ast.Tuple) else [t])
+    nomes = {t.id for s in base for t in alvos(s) if isinstance(t, ast.Name)}
+    def dado(s):
+        if ast.dump(s) in prontas:
+            return True
+        if not isinstance(s, ast.Assign) or not all(isinstance(t, ast.Name) and t.id in nomes for t in alvos(s)):
+            return False
+        try:
+            ast.literal_eval(s.value)
+            return True
+        except ValueError:
+            return False
+    while arvore.body and dado(arvore.body[0]):
+        arvore.body.pop(0)
+    return arvore
+
+def _requisitos(arvore, exigir):
+    nos = list(ast.walk(arvore))
     nomes = [type(n).__name__ for n in nos]
     usados = nomes + [n.id for n in nos if isinstance(n, ast.Name)] + [n.attr for n in nos if isinstance(n, ast.Attribute)]
     for r in set(exigir):
@@ -66,14 +88,15 @@ def _executar(codigo, preparo, entradas, teste):
 
 def _avaliar(n, codigo):
     ex = _EX[n]
-    if not any(l.strip() and not l.strip().startswith("#") for l in codigo.splitlines()):
-        return False, "A célula está vazia. Escreva seu código abaixo da pergunta."
     try:
-        falta = _requisitos(codigo, ex["exigir"])
+        arvore = _sem_dados(ast.parse(codigo), ex["casos"][0][0])
     except SyntaxError as e:
         return False, f"Erro de escrita na linha {e.lineno}: {e.msg}. Confira parênteses, aspas, dois pontos e recuo."
+    if not arvore.body:
+        return False, "Falta o seu código. Escreva no final da célula."
+    falta = _requisitos(arvore, ex["exigir"])
     for preparo, entradas, esperado, teste in ex["casos"]:
-        saida, erro = _executar(codigo, preparo, entradas, teste)
+        saida, erro = _executar(arvore, preparo, entradas, teste)
         info = ""
         if preparo: info += f"\n\nValores usados no teste:\n{preparo}"
         if entradas: info += f"\n\nEntradas digitadas no teste: {entradas}"
