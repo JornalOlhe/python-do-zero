@@ -1,0 +1,816 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Python do zero — guia completo</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono&display=swap">
+<style>:root{--background:oklch(.965 .008 83);--foreground:oklch(.18 .008 255);--card:oklch(.985 .005 80);--signal:oklch(.55 .19 255);--on-signal:oklch(.99 .004 80);--secondary:oklch(.25 .007 255);--on-secondary:oklch(.965 .008 83);--muted:oklch(.91 .008 80);--muted-fg:oklch(.46 .012 65);--border:oklch(.78 .009 75);--input:oklch(.72 .01 75);--destructive:oklch(.55 .22 27);--ink:oklch(.18 .008 255);--paper:oklch(.965 .008 83);--concrete:oklch(.59 .015 255);--night:oklch(.13 .008 65);--font-sans:"DM Sans",ui-sans-serif,system-ui,sans-serif;--font-display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;--ease-out:cubic-bezier(.16,1,.3,1);--ease-in-out:cubic-bezier(.77,0,.18,1)}
+*{box-sizing:border-box;border-color:var(--border)}
+html{scroll-behavior:smooth;background:var(--night)}
+section[id]{scroll-margin-top:5rem}
+body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.5}
+::selection{background:var(--signal);color:var(--on-signal)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0}ul,ol{padding:0;list-style:none}
+h1,h2,h3{text-wrap:balance;font-family:var(--font-display);font-weight:500}p{text-wrap:pretty}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+img{display:block;max-width:100%}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.shell{width:min(100% - 2rem,88rem);margin-inline:auto}
+.label{font-size:.6875rem;line-height:1;font-weight:600;text-transform:uppercase;letter-spacing:.16em}
+.sig{color:var(--signal)}.mut{color:var(--muted-fg)}.disp{font-family:var(--font-display)}.tab{font-variant-numeric:tabular-nums}
+.grid-bg{background-image:linear-gradient(to right,color-mix(in oklab,var(--foreground) 7%,transparent) 1px,transparent 1px);background-size:calc((100% - 2rem)/6) 100%}
+.sec{padding:6rem 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr:focus{position:fixed;left:1rem;top:1rem;width:auto;height:auto;clip:auto;z-index:60;background:var(--signal);color:var(--on-signal);padding:.75rem 1rem;font-weight:600;font-size:.875rem}
+.btn{display:inline-flex;min-height:3rem;align-items:center;justify-content:center;gap:.75rem;border:1px solid var(--signal);background:var(--signal);padding:0 1.5rem;font-size:.875rem;font-weight:600;color:var(--on-signal);transition:background .3s,color .3s}
+.btn:hover{background:transparent;color:var(--signal)}.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn .i,.lnk .i{transition:transform .3s}.btn:hover .i{transform:translateX(4px)}
+.lnk{display:inline-flex;align-items:center;gap:.75rem;border-bottom:1px solid var(--signal);padding-bottom:.5rem;font-size:.875rem;font-weight:600}
+.lnk:hover .i.r{transform:translateX(4px)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+/* reveal */
+.reveal{transition:opacity .9s var(--ease-out),filter .9s var(--ease-out),transform 1.1s var(--ease-out);transition-delay:calc(var(--i,0)*70ms)}
+html.js .reveal:not(.is-visible){opacity:0;filter:blur(12px);transform:translate3d(0,28px,0)}
+html.js .reveal.reveal-soft:not(.is-visible){filter:none;transform:translate3d(0,20px,0)}
+html.js .reveal.reveal-split:not(.is-visible){opacity:1;filter:none;transform:none}
+.split-word{display:inline-block;overflow:hidden;vertical-align:top;padding-block:.1em .16em;margin-block:-.1em -.16em}
+.split-word>span{display:inline-block;transition:transform 1.1s var(--ease-out),opacity .9s var(--ease-out),filter .9s var(--ease-out);transition-delay:calc(var(--i,0)*55ms)}
+html.js .reveal:not(.is-visible) .split-word>span{transform:translate3d(0,108%,0);opacity:0;filter:blur(8px)}
+.rule{position:absolute;inset:0 0 auto 0;height:1px;background:currentColor;opacity:.2;transform-origin:left;transition:transform 1.4s var(--ease-in-out)}
+html.js .reveal:not(.is-visible)>.rule{transform:scaleX(0)}
+html.js .scrub>span{opacity:clamp(.16,calc(var(--p,0)*(var(--n) + 2) - var(--i)),1)}
+/* hero */
+@keyframes drift{from{transform:translate3d(0,-1.5%,0) scale(1.03)}to{transform:translate3d(0,1.5%,0) scale(1.07)}}
+@keyframes hero-focus{from{transform:scale(1.14);filter:blur(14px) brightness(.55)}}
+@keyframes hero-in{from{opacity:0;filter:blur(12px);transform:translate3d(0,22px,0)}}
+.hero-drift{animation:drift 14s ease-in-out infinite alternate}.hero-focus{animation:hero-focus 2.2s var(--ease-out) both}
+.hero-in{animation:hero-in 1.2s var(--ease-out) both;animation-delay:calc(var(--d,0)*1ms)}
+.hero-media{position:absolute;inset:-10% 0;transform:translate3d(0,calc(var(--hero-p,0)*9%),0) scale(calc(1 + var(--hero-p,0)*.08))}
+.hero-copy{opacity:calc(1 - var(--hero-p,0)*1.5);transform:translate3d(0,calc(var(--hero-p,0)*-56px),0)}
+.hero-shade{opacity:calc(var(--hero-p,0)*.8)}
+.hero-pin[data-away]{visibility:hidden}.hero-pin[data-away] .hero-drift{animation-play-state:paused}
+@media(min-width:768px) and (min-height:700px){.hero-pin{position:sticky;top:0}}
+/* carousel */
+@keyframes ch-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes ch-kenburns{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes ch-in{from{opacity:0;transform:translate3d(calc(var(--ch-dir,1)*3.5%),0,0) scale(1.07)}}
+@keyframes ch-out{to{transform:translate3d(calc(var(--ch-dir,1)*-3%),0,0) scale(1.04)}}
+@keyframes ch-rise{from{transform:translateY(110%)}to{transform:translateY(0)}}
+@keyframes ch-fade-up{from{opacity:0;filter:blur(8px);transform:translateY(14px)}}
+@keyframes ch-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ch-progress{animation-name:ch-progress;animation-timing-function:linear;animation-fill-mode:forwards}
+.ch-kenburns{animation:ch-kenburns 9s ease-out forwards}
+.ch-in{animation:ch-in 1.2s var(--ease-out) both}.ch-out{animation:ch-out 1.2s var(--ease-out) both}
+.ch-rise{animation:ch-rise .9s cubic-bezier(.2,.8,.2,1) both}.ch-fade-up{animation:ch-fade-up .8s cubic-bezier(.2,.8,.2,1) both}
+.ch-line{animation:ch-line .8s .2s cubic-bezier(.2,.8,.2,1) both}
+.car[data-run="false"] .ch-progress,.car[data-run="false"] .ch-kenburns{animation-play-state:paused}
+.stage-enter{clip-path:inset(calc((1 - var(--enter,1))*9%) calc((1 - var(--enter,1))*6%))}
+.stage-zoom{transform:scale(calc(1.14 - var(--enter,1)*.14))}
+@keyframes panel-in{from{opacity:0;filter:blur(10px);transform:translate3d(0,16px,0)}}
+.panel-in{animation:panel-in .7s var(--ease-out) both}
+.no-sb{scrollbar-width:none}.no-sb::-webkit-scrollbar{display:none}
+.thumb-rail{mask-image:linear-gradient(to right,transparent,#000 2.5rem,#000 calc(100% - 2.5rem),transparent)}
+.thumb-rail[data-at=start]{mask-image:linear-gradient(to right,#000 calc(100% - 2.5rem),transparent)}
+.thumb-rail[data-at=end]{mask-image:linear-gradient(to right,transparent,#000 2.5rem)}
+.thumb-rail[data-at=all]{mask-image:none}
+@keyframes lightbox-in{from{opacity:0}}@keyframes lightbox-image{from{opacity:0;filter:blur(14px);transform:scale(.97)}}
+.lightbox{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--night);color:var(--paper);overflow:hidden}
+.lightbox::backdrop{background:var(--night)}.lightbox[open]{animation:lightbox-in .3s ease both}.lightbox-image{animation:lightbox-image .6s var(--ease-out) both}
+/* method */
+.method-rail{position:absolute;top:0;bottom:0;left:0;width:1px;background:color-mix(in oklab,var(--foreground) 18%,transparent)}
+.method-rail::after{content:"";position:absolute;inset:0;background:var(--signal);transform-origin:top;transform:scaleY(var(--p,1))}
+.method-step{transition:opacity .7s var(--ease-out);position:relative}
+.method-dot{position:absolute;left:-4px;width:9px;height:9px;background:var(--signal);transition:transform .6s var(--ease-out)}
+html.js .method-step[data-on=false]{opacity:.32}html.js .method-step[data-on=false] .method-dot{transform:scale(0)}
+.method-roller{height:1em;overflow:hidden;line-height:1}
+.method-roller>span{display:flex;flex-direction:column;transform:translate3d(0,calc(var(--step,0)*-1em),0);transition:transform .9s var(--ease-out)}
+.method-roller>span>span{height:1em}
+/* form */
+.field{display:block}.fc{position:relative;display:block;margin-top:.25rem}
+.fc::after{content:"";position:absolute;inset:auto 0 0 0;height:2px;background:var(--signal);transform:scaleX(0);transform-origin:left;transition:transform .6s var(--ease-out)}
+.fc:focus-within::after{transform:scaleX(1)}
+.fc :is(input,select,textarea){display:block;width:100%;border:0;border-bottom:1px solid var(--input);border-radius:0;background:transparent;padding:.75rem 0;font:inherit;font-size:1rem;color:var(--foreground);outline:none}
+.fc :is(input,textarea)::placeholder{color:color-mix(in oklab,var(--muted-fg) 60%,transparent)}
+.fc [aria-invalid=true]{border-bottom-color:var(--destructive)}.fc textarea{resize:vertical;min-height:7rem}
+.err{display:block;margin-top:.5rem;font-size:.75rem;color:var(--destructive)}
+.footer-mark>span{display:inline-block;transform:translate3d(0,calc((1 - var(--enter,1))*(40% + var(--i,0)*14%)),0)}
+/* ===== layout ===== */
+.hdr{position:fixed;inset:0 0 auto 0;z-index:50;border-bottom:1px solid color-mix(in oklab,var(--paper) 20%,transparent);transition:all .5s;color:var(--paper)}
+.hdr.on{border-color:color-mix(in oklab,var(--paper) 10%,transparent);background:color-mix(in oklab,var(--night) 85%,transparent);backdrop-filter:blur(12px)}
+.hdr .bar{display:flex;align-items:center;justify-content:space-between;height:5rem;transition:height .5s}.hdr.sm .bar{height:4rem}
+.brand{font-family:var(--font-display);font-size:1.25rem;font-weight:700;letter-spacing:.12em;color:var(--paper);position:relative;z-index:50}
+.brand b{color:var(--signal);margin-right:.25rem;font-weight:700}.brand small{display:none;font-size:.55rem;font-weight:500;text-transform:uppercase;letter-spacing:.18em;opacity:.6}
+.nav{display:none;align-items:center;gap:2.25rem}
+.nav a.l{position:relative;display:flex;gap:.5rem;padding:.5rem 0;color:color-mix(in oklab,var(--paper) 65%,transparent);transition:color .3s}
+.nav a.l:hover,.nav a.l.cur{color:var(--paper)}.nav a.l span{color:var(--signal)}
+.nav a.l::after{content:"";position:absolute;inset:auto 0 -2px 0;height:1px;background:var(--signal);transform:scaleX(0);transform-origin:left;transition:transform .5s}
+.nav a.l:hover::after,.nav a.l.cur::after{transform:scaleX(1)}
+.nav a.cta{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--signal);padding:.625rem 1rem;font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.14em;transition:background .3s}
+.nav a.cta:hover{background:var(--signal)}
+.burger{position:relative;z-index:50;display:grid;place-items:center;width:2.75rem;height:2.75rem;font-size:1.5rem;color:var(--paper)}
+.prog{position:absolute;inset:auto 0 0 0;height:1px}.prog div{height:100%;transform-origin:left;background:var(--signal);transform:scaleX(0)}
+.mnav{position:absolute;inset:100% 0 auto 0;height:calc(100svh - 4rem);display:none;flex-direction:column;overflow-y:auto;background:var(--night);padding:2.5rem 1.5rem}
+.mnav.open{display:flex}
+.mnav a.l{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid color-mix(in oklab,var(--paper) 15%,transparent);padding:1.25rem 0;font-family:var(--font-display);font-size:1.875rem;font-weight:500}
+.mnav a.cta{margin-top:auto;display:inline-flex;min-height:3.5rem;align-items:center;justify-content:center;gap:.75rem;background:var(--signal);color:var(--on-signal);font-size:.875rem;font-weight:600}
+.fab{position:fixed;bottom:1rem;right:1rem;z-index:40;display:inline-flex;min-height:3rem;align-items:center;gap:.75rem;background:var(--signal);color:var(--on-signal);padding:0 1.25rem;font-size:.875rem;font-weight:600;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);transition:all .5s var(--ease-out);margin-bottom:env(safe-area-inset-bottom)}
+.fab:not(.show){pointer-events:none;transform:translateY(5rem);opacity:0}
+main{overflow-x:clip;background:var(--night)}
+.hero{position:relative;z-index:0;min-height:92svh;overflow:hidden;background:var(--night);color:var(--paper)}
+.hero .full{position:absolute;inset:0}.hero img.bg{width:100%;height:100%;object-fit:cover;object-position:65% center}
+.hero .shade1{background:linear-gradient(to right,var(--night),color-mix(in oklab,var(--night) 60%,transparent),color-mix(in oklab,var(--night) 5%,transparent))}
+.hero-copy{position:relative;display:flex;min-height:92svh;flex-direction:column;justify-content:flex-end;padding:10rem 0 2.5rem}
+.hero .side{display:none;align-self:flex-end;margin:0 0 auto auto;width:11rem;border-left:1px solid color-mix(in oklab,var(--paper) 30%,transparent);padding-left:1.25rem;font-size:.75rem;line-height:1.6;color:color-mix(in oklab,var(--paper) 65%,transparent)}
+.hero h1{font-size:clamp(2.4rem,13vw,3.2rem);line-height:.92;letter-spacing:-.02em}
+.hero h1 .m{display:block;overflow:hidden;padding-bottom:.08em}.hero h1 .m>span{display:block}
+.hero .eyebrow{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;color:color-mix(in oklab,var(--paper) 70%,transparent)}
+.hero .eyebrow i{display:block;width:3rem;height:1px;background:var(--signal);transform-origin:left}
+.hero .foot{display:grid;gap:2rem;align-items:end;margin-top:2.5rem;border-top:1px solid color-mix(in oklab,var(--paper) 25%,transparent);padding-top:1.5rem}
+.hero .foot p{max-width:28rem;font-size:1rem;line-height:1.6;color:color-mix(in oklab,var(--paper) 75%,transparent)}
+.hero .stats{display:flex;gap:2.25rem}.hero .stats strong{font-family:var(--font-display);font-size:1.5rem}.hero .stats span{display:block;font-size:.75rem;color:color-mix(in oklab,var(--paper) 55%,transparent)}
+.hero .lnk{justify-content:space-between}
+.over{position:relative;z-index:10;background:var(--background)}
+.heading{position:relative;display:grid;gap:1.5rem;padding-top:1.5rem}.heading h2{max-width:56rem;font-size:2.25rem;line-height:1.04}
+.heading.light{color:var(--paper)}
+.about-g{display:grid;gap:3rem;margin-top:4rem}.about-g .lead{font-family:var(--font-display);font-size:1.5rem;line-height:1.375}
+.about-g .txt{line-height:1.7;color:var(--muted-fg)}
+.people{display:grid;grid-template-columns:repeat(5,1fr);margin-top:5rem;border-block:1px solid color-mix(in oklab,var(--foreground) 20%,transparent)}
+.people li{border-right:1px solid color-mix(in oklab,var(--foreground) 20%,transparent);padding:1.75rem 0;text-align:center}.people li:last-child{border:0}
+.people b{display:block;font-family:var(--font-display);font-size:2.25rem;font-weight:500;transition:color .5s}.people li:hover b{color:var(--signal)}
+.people span{display:block;margin-top:.75rem;font-size:.5625rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted-fg)}
+.nums{background:var(--signal);color:var(--on-signal);padding:3rem 0}.nums .shell{display:grid;gap:2.5rem}
+.nums strong{font-family:var(--font-display);font-size:3.75rem;font-weight:500;letter-spacing:-.02em}.nums p{margin-top:.5rem;max-width:13rem;font-size:.875rem;font-weight:500}
+.dark{background:var(--night);color:var(--paper)}
+.tabs{position:relative;display:flex;border:1px solid color-mix(in oklab,var(--paper) 20%,transparent);padding:.25rem}
+.tabs .pill{position:absolute;top:.25rem;bottom:.25rem;left:0;background:var(--signal);transition:transform .5s var(--ease-out),width .5s var(--ease-out)}
+.tabs button{position:relative;flex:auto;display:inline-flex;min-height:2.75rem;align-items:center;justify-content:center;gap:.625rem;white-space:nowrap;padding:0 .5rem;font-size:.625rem;letter-spacing:.12em;color:color-mix(in oklab,var(--paper) 60%,transparent);transition:color .3s}
+.tabs button:hover{color:var(--paper)}.tabs button[aria-selected=true]{color:var(--on-signal)}.tabs button em{display:none;font-style:normal;opacity:.6}
+.pan-head{display:grid;gap:1.5rem;margin:2rem 0}.pan-head p{max-width:36rem;font-size:.875rem;line-height:1.6;color:color-mix(in oklab,var(--paper) 65%,transparent)}
+.pan-head dl{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid color-mix(in oklab,var(--paper) 15%,transparent);padding-top:1rem;font-size:.75rem}
+.pan-head dt{color:color-mix(in oklab,var(--paper) 40%,transparent)}.pan-head dd{margin-top:.5rem;color:color-mix(in oklab,var(--paper) 85%,transparent)}
+.pan-foot{display:flex;flex-direction:column;gap:1.5rem;margin-top:2.5rem;border-top:1px solid color-mix(in oklab,var(--paper) 20%,transparent);padding-top:1.5rem}
+.pan-foot small{max-width:28rem;font-size:.75rem;line-height:1.6;color:color-mix(in oklab,var(--paper) 40%,transparent)}
+.stage{position:relative;aspect-ratio:16/10;max-height:82svh;width:100%;cursor:zoom-in;touch-action:pan-y;user-select:none;overflow:hidden;background:var(--night)}
+.stage .abs,.stage .lay{position:absolute;inset:0}.stage .lay{overflow:hidden}.stage .lay img{width:100%;height:100%;object-fit:cover}
+.stage .drag{transition:transform .5s ease-out}
+.stage .shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to top,transparent,color-mix(in oklab,var(--night) 25%,transparent))}
+.stage .top{position:absolute;inset:0 0 auto 0;z-index:4;height:2px;background:color-mix(in oklab,var(--paper) 15%,transparent)}
+.stage .top div{height:100%;transform-origin:left;background:var(--signal)}
+.cb{display:grid;place-items:center;width:2.75rem;height:2.75rem;font-size:1.25rem;border:1px solid color-mix(in oklab,var(--paper) 30%,transparent);background:color-mix(in oklab,var(--night) 40%,transparent);backdrop-filter:blur(12px);color:var(--paper);transition:all .3s}
+.cb:hover{border-color:var(--signal);color:var(--signal)}.cb:active{transform:scale(.95)}
+.cb.pri{border-color:var(--signal);background:var(--signal);color:var(--on-signal)}.cb.pri:hover{background:transparent;color:var(--signal)}
+.zoom{position:absolute;right:1rem;top:1.25rem;z-index:4}
+.cap{display:flex;flex-direction:column;gap:1.25rem;margin-top:1.25rem}
+.cap .area{display:flex;align-items:center;gap:.75rem;color:color-mix(in oklab,var(--paper) 75%,transparent)}.cap .area i{display:block;width:2rem;height:1px;background:var(--signal);transform-origin:left}
+.cap h3{margin-top:.75rem;overflow:hidden;padding-bottom:.25rem;font-size:1.5rem;line-height:1.15}.cap h3 span{display:block}
+.cap .tx{display:none;margin-top:.5rem;max-width:28rem;font-size:.875rem;line-height:1.6;color:color-mix(in oklab,var(--paper) 70%,transparent)}
+.cap .ctl{display:flex;align-items:center;justify-content:space-between;gap:1.25rem}.cap .ctl>div{display:flex;gap:.5rem}
+.cap .cnt{font-family:var(--font-display);font-size:1.125rem;color:color-mix(in oklab,var(--paper) 60%,transparent)}.cap .cnt b{display:inline-block;overflow:hidden;vertical-align:bottom}.cap .cnt b span{display:inline-block;font-size:1.5rem;font-weight:400;color:var(--paper)}
+.thumbs{display:flex;gap:.75rem;overflow-x:auto;margin-top:1rem;padding:.25rem 0 .5rem}
+.thumbs button{position:relative;aspect-ratio:16/10;width:6rem;flex:none;overflow:hidden;background:var(--concrete);opacity:.4;transition:opacity .5s}
+.thumbs button:hover{opacity:.8}.thumbs button.on{opacity:1}.thumbs img{width:100%;height:100%;object-fit:cover;transition:transform .7s}.thumbs button.on img,.thumbs button:hover img{transform:scale(1.05)}
+.thumbs button i{position:absolute;inset:auto 0 0 0;height:2px;background:var(--signal);transform-origin:left;transform:scaleX(0);transition:transform .5s}.thumbs button.on i{transform:scaleX(1)}
+.lb{display:flex;height:100%;flex-direction:column}.lb .t,.lb .b{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 1rem}
+.lb .m{position:relative;min-height:0;flex:1;padding:0 .5rem}.lb .m img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.lb .b p{font-family:var(--font-display);font-size:1.125rem;font-weight:500;line-height:1.15}.lb .b>div{display:flex;gap:.5rem}
+.method-g{display:grid;gap:2.5rem;margin-top:4rem}.method-big{display:none}
+.method-step{padding:2.25rem 0 2.25rem 2rem}.method-step .method-dot{top:2.25rem}.method-step h3{margin-top:1rem;font-size:1.875rem}.method-step p.d{margin-top:1rem;max-width:32rem;line-height:1.6;color:var(--muted-fg)}
+.pill-sec{background:var(--secondary);color:var(--on-secondary);padding:6rem 0}.pill-sec .shell{display:grid;gap:4rem}
+.pill-sec h2{margin-top:1.75rem;font-size:2.25rem;line-height:1.15}.pill-sec .lt{margin-top:2rem;max-width:28rem;line-height:1.7;color:color-mix(in oklab,var(--on-secondary) 60%,transparent)}
+.pill-sec .it{display:flex;gap:1.25rem;border-top:1px solid color-mix(in oklab,var(--on-secondary) 20%,transparent);padding:2rem 0}.pill-sec .it:last-child{border-bottom:1px solid color-mix(in oklab,var(--on-secondary) 20%,transparent)}
+.pill-sec .it h3{font-size:1.25rem;font-weight:600}.pill-sec .it p{margin-top:.75rem;max-width:28rem;font-size:.875rem;line-height:1.6;color:color-mix(in oklab,var(--on-secondary) 60%,transparent)}
+.pill-sec .it .label{margin-top:.375rem}
+.contact{background:var(--paper)}.contact-g{display:grid;gap:3rem;margin-top:4rem}
+.contact .lead{max-width:28rem;font-family:var(--font-display);font-size:1.5rem;line-height:1.375}
+.csteps{margin-top:3rem;border-top:1px solid color-mix(in oklab,var(--foreground) 15%,transparent)}
+.csteps li{display:flex;gap:1.25rem;border-bottom:1px solid color-mix(in oklab,var(--foreground) 15%,transparent);padding:1.25rem 0}
+.csteps li .label{margin-top:.25rem}.csteps b{font-family:var(--font-display);font-size:1.125rem;font-weight:600}.csteps p{margin-top:.25rem;font-size:.875rem;line-height:1.6;color:var(--muted-fg)}
+.cards{display:grid;gap:.75rem;margin-top:2.5rem}
+.card{display:flex;align-items:center;gap:1rem;border:1px solid color-mix(in oklab,var(--foreground) 15%,transparent);background:var(--card);padding:1.25rem;transition:border-color .3s}a.card:hover{border-color:var(--signal)}
+.card .ic{display:grid;place-items:center;width:2.75rem;height:2.75rem;flex:none;background:var(--night);color:var(--paper);font-size:1.25rem;transition:background .3s}a.card:hover .ic{background:var(--signal)}
+.card .tx{min-width:0;flex:1}.card .tx b{display:block;margin-top:.375rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card>.i{color:var(--muted-fg);transition:all .3s}a.card:hover>.i{color:var(--signal);transform:translate(2px,-2px)}
+form{display:grid;gap:1.75rem;border:1px solid color-mix(in oklab,var(--foreground) 15%,transparent);background:var(--card);padding:1.5rem;box-shadow:0 30px 60px -40px rgba(0,0,0,.35)}
+form .fh{display:flex;flex-direction:column;gap:.5rem;border-bottom:1px solid color-mix(in oklab,var(--foreground) 15%,transparent);padding-bottom:1.5rem}
+form .fh h3{margin-top:.75rem;font-size:1.5rem;font-weight:600}form .fh small{font-size:.75rem;color:var(--muted-fg)}
+form .row{display:grid;gap:1.75rem}
+form .ok{display:flex;gap:.75rem;border:1px solid var(--signal);background:color-mix(in oklab,var(--signal) 10%,transparent);padding:1rem;font-size:.875rem}form .ok .i{margin-top:.125rem;font-size:1.25rem;color:var(--signal)}form .ok strong{display:block}
+form .fa{display:flex;flex-direction:column;gap:1rem;padding-top:.5rem}form .fa small{font-size:.75rem;line-height:1.6;color:var(--muted-fg)}
+footer{overflow:hidden;background:var(--night);padding-top:4rem;color:var(--paper)}
+footer .top{display:grid;gap:3rem;border-bottom:1px solid color-mix(in oklab,var(--paper) 15%,transparent);padding-bottom:3.5rem}
+footer .tag{max-width:24rem;margin-top:1.5rem;font-family:var(--font-display);font-size:1.5rem;line-height:1.375;color:color-mix(in oklab,var(--paper) 70%,transparent)}
+footer .lnk{margin-top:2rem}footer .hd{color:color-mix(in oklab,var(--paper) 40%,transparent)}
+footer ul{display:grid;gap:.75rem;margin-top:1.25rem;font-size:.875rem;color:color-mix(in oklab,var(--paper) 70%,transparent)}footer ul a{display:inline-flex;align-items:center;gap:.5rem;transition:color .3s}footer ul a:hover{color:var(--signal)}footer ul li{display:flex;align-items:center;gap:.5rem}
+footer .bot{display:flex;flex-direction:column;gap:1rem;padding-top:1.75rem;font-size:.75rem;color:color-mix(in oklab,var(--paper) 40%,transparent)}
+footer .bot a{display:inline-flex;align-items:center;gap:.5rem;color:color-mix(in oklab,var(--paper) 60%,transparent)}footer .bot a:hover{color:var(--paper)}
+.footer-mark{margin:2.5rem 0 0;user-select:none;white-space:nowrap;text-align:center;font-family:var(--font-display);font-size:29vw;font-weight:700;line-height:.8;letter-spacing:-.03em;color:color-mix(in oklab,var(--paper) 7%,transparent)}
+@media(min-width:640px){.brand small{display:inline}.people b{font-size:3rem}.people span{font-size:.65rem;letter-spacing:.12em}.tabs{display:inline-flex}.tabs button{padding:0 1rem;font-size:.6875rem;letter-spacing:.16em}.tabs button em{display:inline}
+.hero h1{font-size:clamp(3.2rem,8vw,8rem)}.cap{position:absolute;inset:auto 0 0 0;z-index:4;margin:0;padding:1.25rem;pointer-events:none}.cap .tx{display:block}.cap h3{font-size:1.875rem}.stage .shade{background:linear-gradient(to top,color-mix(in oklab,var(--night) 90%,transparent),color-mix(in oklab,var(--night) 10%,transparent),transparent)}
+.pan-foot{flex-direction:row;align-items:center;justify-content:space-between}.pan-foot .lnk{margin-left:auto}form{padding:2.5rem}form .fh{flex-direction:row;align-items:flex-end;justify-content:space-between}form .row{grid-template-columns:1fr 1fr}form .fa{flex-direction:row;align-items:center;justify-content:space-between}form .fa small{max-width:20rem}.cards{grid-template-columns:1fr 1fr}}
+@media(min-width:768px){.shell{width:min(100% - 5rem,88rem)}.grid-bg{background-size:calc((100% - 5rem)/12) 100%}.sec{padding:9rem 0}
+.hdr .bar{height:6rem}.hdr.sm .bar{height:5rem}.nav{display:flex}.burger,.fab,.mnav{display:none!important}
+.heading{grid-template-columns:repeat(12,1fr)}.heading .label{grid-column:span 2}.heading h2{grid-column:span 9;font-size:3.75rem}
+.hero-copy{padding-bottom:3.5rem}.hero .foot{grid-template-columns:repeat(12,1fr)}.hero .foot p{grid-column:span 5;font-size:1.125rem}.hero .stats{grid-column:span 4}.hero .foot .lnk{grid-column:span 3}
+.about-g{grid-template-columns:repeat(12,1fr);gap:3.5rem;margin-top:6rem}.about-g .lead{grid-column:3/9;font-size:2.25rem;line-height:1.25}.about-g .txt{grid-column:10/13}
+.people{margin-top:7rem}.people li{padding:3rem 0}.people b{font-size:4.5rem}
+.nums{padding:4rem 0}.nums .shell{grid-template-columns:repeat(3,1fr);gap:0}.nums strong{font-size:6rem}.nums .reveal+.reveal{border-left:1px solid color-mix(in oklab,var(--on-signal) 30%,transparent);padding-left:2.5rem}
+.pan-head{grid-template-columns:repeat(12,1fr);align-items:end}.pan-head p{grid-column:span 7;font-size:1rem}.pan-head dl{grid-column:9/13}
+.cap{padding:2.5rem;flex-direction:row;align-items:flex-end;justify-content:space-between}.cap h3{font-size:3rem}.cap .tx{font-size:1rem}.cap .ctl{justify-content:flex-end}.cap .cnt b span{font-size:1.875rem}.cb{width:3rem;height:3rem}.zoom{right:2rem;top:2.25rem}.thumbs button{width:8rem}.lb .t,.lb .b{padding:1.25rem 2rem}.lb .b{padding-block:1.5rem}.lb .m{padding:0 2rem}.lb .b p{font-size:1.5rem}
+.method-g{grid-template-columns:repeat(12,1fr);margin-top:6rem}.method-side{grid-column:span 4;display:block}.method-big{display:flex;align-items:baseline;gap:1rem;margin-top:1.25rem;font-family:var(--font-display);font-weight:500}.method-roller{font-size:clamp(7rem,13vw,12rem);letter-spacing:-.04em}
+.method-list{grid-column:6/13;position:relative}.method-step{padding:3.5rem 0 3.5rem 3.5rem}.method-step .method-dot{top:3.5rem}.method-step h3{font-size:3rem}.method-step p.d{font-size:1.125rem}
+.pill-sec{padding:8rem 0}.pill-sec .shell{grid-template-columns:repeat(12,1fr)}.pill-sec .l{grid-column:span 5;position:sticky;top:8rem;align-self:start}.pill-sec .r{grid-column:7/13}.pill-sec h2{font-size:3.75rem}.pill-sec .it{padding:2.5rem 0}.pill-sec .it h3{font-size:1.5rem}.pill-sec .it p{font-size:1rem}
+.contact-g{margin-top:6rem}.contact .lead{font-size:1.875rem}
+footer{padding-top:6rem}footer .top{grid-template-columns:repeat(12,1fr)}footer .c1{grid-column:span 5}footer .c2{grid-column:7/10}footer .c3{grid-column:span 3}footer .bot{flex-direction:row;align-items:center;justify-content:space-between}.footer-mark{margin-top:4rem}}
+@media(min-width:1024px){.hero .side{display:block}.heading h2{font-size:4.5rem}.contact-g{grid-template-columns:repeat(12,1fr);gap:4rem}.contact .c1{grid-column:span 5}.contact .c2{grid-column:span 7}.cards{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,::before,::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0ms!important}
+html.js .reveal:not(.is-visible),html.js .reveal:not(.is-visible) .split-word>span{opacity:1;filter:none;transform:none}html.js .reveal:not(.is-visible)>.rule{transform:none}html.js .scrub>span{opacity:1}.hero-media,.hero-copy,.stage-zoom,.footer-mark>span{transform:none}.hero-copy{opacity:1}.hero-shade{opacity:0}.stage-enter{clip-path:none}.ch-progress{animation-duration:5500ms!important}}
+
+.brand b{margin-right:0}.hero h1 .m{padding-bottom:.18em;margin-bottom:-.1em}
+.hero{background:radial-gradient(circle at 80% 25%,oklch(.42 .14 255),var(--night) 62%)}
+.lay-g{display:grid;gap:2rem;margin-top:3rem}.lay-g>*{min-width:0}
+.toc{border:1px solid var(--border);background:var(--card);padding:1rem}.toc summary{cursor:pointer}
+.toc ol{margin-top:.75rem}.toc a{display:flex;gap:.6rem;padding:.35rem 0;font-size:.85rem}.toc a:hover{color:var(--signal)}.toc a i{font-style:normal;color:var(--signal);width:1.6rem;flex:none}.toc a.done::after{content:"✓";color:var(--signal);margin-left:auto}
+.meter{height:3px;background:var(--muted);margin:.75rem 0}.meter div{height:100%;width:0;background:var(--signal);transition:width .4s}
+.les{border-top:1px solid var(--border);padding:3rem 0;scroll-margin-top:5rem}.les h3{font-size:1.9rem;line-height:1.15;margin:.75rem 0}.les>p{max-width:46rem;line-height:1.7}
+.les h4{margin:1.75rem 0 .6rem}
+table{width:100%;border-collapse:collapse;font-size:.875rem}td{border-bottom:1px solid var(--border);padding:.6rem .75rem .6rem 0;vertical-align:top;overflow-wrap:anywhere}td:first-child{width:42%}code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}td code{color:var(--signal);font-size:.8rem}
+.code{position:relative;background:var(--night);color:var(--paper)}pre{margin:0;padding:3rem 1.25rem 1.25rem;overflow-x:auto;font-size:.8rem;line-height:1.65;tab-size:4}
+.cp{position:absolute;top:.5rem;right:.5rem;border:1px solid var(--signal);color:var(--paper);padding:.3rem .7rem;font-size:.7rem}.cp:hover{background:var(--signal)}
+.k{color:oklch(.75 .14 255)}.s{color:oklch(.82 .13 140)}.c{color:oklch(.65 .02 255)}.n{color:oklch(.82 .13 75)}.b{color:oklch(.82 .1 200)}
+.warn{border-left:3px solid var(--signal);background:color-mix(in oklab,var(--signal) 9%,transparent);padding:.9rem 1rem;margin-top:1.25rem;font-size:.9rem}
+.ex summary{cursor:pointer;color:var(--signal);font-weight:600;margin:.5rem 0}
+.done-l{display:flex;gap:.75rem;align-items:center;margin-top:1.5rem;cursor:pointer;font-weight:600}.done-l input{width:1.25rem;height:1.25rem;accent-color:var(--signal)}
+@media(min-width:1024px){.lay-g{grid-template-columns:17rem 1fr;gap:4rem}.toc{position:sticky;top:6rem;align-self:start;max-height:calc(100vh - 8rem);overflow:auto}}
+</style></head><body><main>
+<header class="hdr" id="hdr"><div class="shell bar"><a href="#inicio" class="brand"><b>P</b>YTHON <small>do zero</small></a><nav class="nav"><a class="l label" href="#sobre"><span>01</span>Comece</a><a class="l label" href="#licoes"><span>02</span>Lições</a><a class="l label" href="#metodo"><span>03</span>Como estudar</a><a class="l label" href="#revisao"><span>04</span>Revisão</a><a class="cta" href="#l1">Começar</a></nav><button class="burger" id="burger" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button></div><div class="prog"><div id="bar"></div></div><nav class="mnav" id="mnav"><a class="l" href="#sobre">Comece<span class="label sig">01</span></a><a class="l" href="#licoes">Lições<span class="label sig">02</span></a><a class="l" href="#metodo">Como estudar<span class="label sig">03</span></a><a class="l" href="#revisao">Revisão<span class="label sig">04</span></a><a class="cta" href="#l1">Começar</a></nav></header>
+<section class="hero hero-pin" id="inicio"><div class="full grid-bg" style="opacity:.25"></div><div class="full hero-shade" style="background:var(--night)"></div><div class="hero-copy shell">
+<div style="max-width:64rem"><p class="label eyebrow hero-in"><i class="ch-line"></i>Guia completo em ordem</p><h1><span class="m"><span class="ch-rise">Python,</span></span><span class="m"><span class="ch-rise" style="animation-delay:.15s;opacity:.78">do zero.</span></span></h1></div>
+<div class="foot hero-in" style="--d:500"><p>Do primeiro print até classes, banco de dados e projeto final, com todas as opções de cada assunto.</p><div class="stats"><div><strong>28</strong><span>lições</span></div><div><strong>3</strong><span>níveis</span></div></div><a class="lnk" href="#licoes">Ir para as lições ↓</a></div></div></section>
+<div class="over"><section class="sec grid-bg" id="sobre"><div class="shell"><div class="reveal reveal-split heading"><span class="rule"></span><p class="label sig">01 / Comece aqui</p><h2>Aprender de novo é mais rápido.</h2></div><div class="about-g"><p class="lead scrub" id="scrub"><span style="--i:0">Vá</span> <span style="--i:1">na</span> <span style="--i:2">ordem.</span> <span style="--i:3">Cada</span> <span style="--i:4">lição</span> <span style="--i:5">usa</span> <span style="--i:6">a</span> <span style="--i:7">anterior:</span> <span style="--i:8">primeiro</span> <span style="--i:9">valores,</span> <span style="--i:10">depois</span> <span style="--i:11">condições,</span> <span style="--i:12">repetições,</span> <span style="--i:13">coleções,</span> <span style="--i:14">funções</span> <span style="--i:15">e</span> <span style="--i:16">só</span> <span style="--i:17">então</span> <span style="--i:18">projetos</span> <span style="--i:19">grandes.</span></p><p class="txt reveal">Estude uma ou duas lições por dia. Marque as concluídas: o progresso fica salvo neste navegador.</p></div></div></section>
+<section class="sec" id="licoes"><div class="shell"><div class="reveal reveal-split heading"><span class="rule"></span><p class="label sig">02 / Lições</p><h2>Um passo de cada vez.</h2></div><div class="lay-g"><details class="toc" id="toc"><summary class="label">Índice · <span id="count">0</span>/28</summary><div class="meter"><div id="meter"></div></div><ol><li><a href="#l1"><i>01</i>Instalar e rodar</a></li><li><a href="#l2"><i>02</i>print, comentários e input</a></li><li><a href="#l3"><i>03</i>Variáveis e tipos</a></li><li><a href="#l4"><i>04</i>Conversão e números</a></li><li><a href="#l5"><i>05</i>Todos os operadores</a></li><li><a href="#l6"><i>06</i>Textos (str)</a></li><li><a href="#l7"><i>07</i>Condição: if, elif, else</a></li><li><a href="#l8"><i>08</i>Condição: match / case</a></li><li><a href="#l9"><i>09</i>Repetição: while</a></li><li><a href="#l10"><i>10</i>Repetição: for e range</a></li><li><a href="#l11"><i>11</i>Listas</a></li><li><a href="#l12"><i>12</i>Tuplas</a></li><li><a href="#l13"><i>13</i>Conjuntos (set)</a></li><li><a href="#l14"><i>14</i>Dicionários</a></li><li><a href="#l15"><i>15</i>Comprehensions</a></li><li><a href="#l16"><i>16</i>Funções</a></li><li><a href="#l17"><i>17</i>Escopo, lambda e recursão</a></li><li><a href="#l18"><i>18</i>Erros e exceções</a></li><li><a href="#l19"><i>19</i>Arquivos, JSON e CSV</a></li><li><a href="#l20"><i>20</i>Módulos, pip e venv</a></li><li><a href="#l21"><i>21</i>Biblioteca padrão</a></li><li><a href="#l22"><i>22</i>Classes e objetos</a></li><li><a href="#l23"><i>23</i>Herança, dataclass e métodos especiais</a></li><li><a href="#l24"><i>24</i>Iteradores, geradores, decoradores e with</a></li><li><a href="#l25"><i>25</i>Tipos e testes</a></li><li><a href="#l26"><i>26</i>Assíncrono e paralelo</a></li><li><a href="#l27"><i>27</i>Banco de dados e internet</a></li><li><a href="#l28"><i>28</i>Projeto final: agenda de tarefas</a></li></ol></details><div><article class="les" id="l1"><p class="label sig">Lição 01 · Básico</p><h3>Instalar e rodar</h3><p>Python é uma linguagem: você escreve ordens e o computador obedece, linha por linha, de cima para baixo. Baixe em python.org (no Windows, marque &#x27;Add python.exe to PATH&#x27;) e use o VS Code ou o IDLE.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>python --version</code></td><td>mostra a versão (no Mac/Linux: python3)</td></tr><tr><td><code>python</code></td><td>abre o modo interativo; saia com exit()</td></tr><tr><td><code>python arquivo.py</code></td><td>roda um arquivo</td></tr><tr><td><code>IDLE / VS Code</code></td><td>editores para escrever o código</td></tr><tr><td><code>indentação</code></td><td>4 espaços marcam o que está dentro de um bloco</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="b">print</span>(<span class="s">&quot;Olá, mundo!&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Estou aprendendo Python de novo&quot;</span>)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Escrever Print com P maiúsculo. Python diferencia maiúsculas de minúsculas.</p><h4 class="label mut">Sua vez</h4><p>Mostre seu nome e sua cidade em duas linhas.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="b">print</span>(<span class="s">&quot;Henrique&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Brasil&quot;</span>)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/01-instalar-e-rodar.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="1">Concluí e refiz sem olhar</label></article><article class="les" id="l2"><p class="label sig">Lição 02 · Básico</p><h3>print, comentários e input</h3><p>print mostra, input pergunta, e # cria um comentário que o Python ignora. O input sempre devolve texto.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>print(a, b)</code></td><td>mostra vários valores separados por espaço</td></tr><tr><td><code>sep=&quot;-&quot;</code></td><td>troca o separador</td></tr><tr><td><code>end=&quot;&quot;</code></td><td>troca o fim da linha</td></tr><tr><td><code>\n  \t  \\  \&quot;</code></td><td>nova linha, tabulação, barra, aspas</td></tr><tr><td><code>&quot;&quot;&quot; texto &quot;&quot;&quot;</code></td><td>texto com várias linhas</td></tr><tr><td><code>input(&quot;pergunta&quot;)</code></td><td>lê o que a pessoa digita</td></tr><tr><td><code># nota</code></td><td>comentário</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="c"># pergunta o nome</span>
+nome = <span class="b">input</span>(<span class="s">&quot;Seu nome: &quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Oi&quot;</span>, nome, sep=<span class="s">&quot;, &quot;</span>, end=<span class="s">&quot;!\n&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;linha 1\nlinha 2&quot;</span>)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Somar o resultado de input sem converter: &#x27;2&#x27; + &#x27;3&#x27; vira &#x27;23&#x27;.</p><h4 class="label mut">Sua vez</h4><p>Pergunte a comida favorita e responda com uma frase.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>comida = <span class="b">input</span>(<span class="s">&quot;Comida favorita: &quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Eu também gosto de&quot;</span>, comida)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/02-print-comentarios-e-input.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="2">Concluí e refiz sem olhar</label></article><article class="les" id="l3"><p class="label sig">Lição 03 · Básico</p><h3>Variáveis e tipos</h3><p>Variável é um nome para um valor. O tipo diz o que o valor é.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>int</code></td><td>número inteiro: 10</td></tr><tr><td><code>float</code></td><td>com ponto: 2.5</td></tr><tr><td><code>str</code></td><td>texto: &quot;oi&quot;</td></tr><tr><td><code>bool</code></td><td>True ou False</td></tr><tr><td><code>None</code></td><td>nada, vazio</td></tr><tr><td><code>complex</code></td><td>número complexo: 2+3j</td></tr><tr><td><code>type(x) / isinstance(x, int)</code></td><td>descobre ou confere o tipo</td></tr><tr><td><code>a, b = 1, 2</code></td><td>cria várias de uma vez; a, b = b, a troca</td></tr><tr><td><code>PI = 3.14</code></td><td>maiúsculas indicam constante (só convenção)</td></tr><tr><td><code>regras de nome</code></td><td>letras, números e _; não começa com número nem usa palavra reservada</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code>idade = <span class="n">20</span>
+altura = <span class="n">1.75</span>
+ativo = <span class="k">True</span>
+nada = <span class="k">None</span>
+a, b = <span class="n">1</span>, <span class="n">2</span>
+a, b = b, a
+<span class="b">print</span>(<span class="b">type</span>(idade), <span class="b">type</span>(altura))
+<span class="b">print</span>(a, b, <span class="b">isinstance</span>(ativo, <span class="b">bool</span>), nada)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Usar uma variável antes de criar: NameError.</p><h4 class="label mut">Sua vez</h4><p>Crie x=5 e y=9 e troque os valores.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>x, y = <span class="n">5</span>, <span class="n">9</span>
+x, y = y, x
+<span class="b">print</span>(x, y)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/03-variaveis-e-tipos.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="3">Concluí e refiz sem olhar</label></article><article class="les" id="l4"><p class="label sig">Lição 04 · Básico</p><h3>Conversão e números</h3><p>Converta tipos para fazer contas com o que veio do input.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>int() float() str() bool()</code></td><td>convertem valores</td></tr><tr><td><code>0, 0.0, &#x27;&#x27;, [], None</code></td><td>viram False; o resto vira True</td></tr><tr><td><code>abs(x)</code></td><td>valor sem sinal</td></tr><tr><td><code>round(x, 2)</code></td><td>arredonda</td></tr><tr><td><code>divmod(a, b)</code></td><td>quociente e resto juntos</td></tr><tr><td><code>pow(a, b)</code></td><td>potência</td></tr><tr><td><code>min() max() sum()</code></td><td>menor, maior, soma</td></tr><tr><td><code>import math</code></td><td>sqrt, ceil, floor, pi, factorial, gcd</td></tr><tr><td><code>1_000_000</code></td><td>_ facilita ler</td></tr><tr><td><code>0b101 0o7 0xFF</code></td><td>binário, octal, hexadecimal; bin() oct() hex()</td></tr><tr><td><code>Decimal / Fraction</code></td><td>contas exatas</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> math
+<span class="k">from</span> decimal <span class="k">import</span> Decimal
+n = <span class="b">int</span>(<span class="b">input</span>(<span class="s">&quot;Número: &quot;</span>))
+<span class="b">print</span>(n * <span class="n">2</span>, <span class="b">float</span>(n), <span class="b">str</span>(n) + <span class="s">&quot;!&quot;</span>)
+<span class="b">print</span>(math.sqrt(n), math.ceil(<span class="n">2.1</span>), math.floor(<span class="n">2.9</span>))
+<span class="b">print</span>(<span class="b">divmod</span>(<span class="n">17</span>, <span class="n">5</span>), <span class="b">round</span>(<span class="n">3.14159</span>, <span class="n">2</span>))
+<span class="b">print</span>(<span class="n">0.1</span> + <span class="n">0.2</span>, Decimal(<span class="s">&quot;0.1&quot;</span>) + Decimal(<span class="s">&quot;0.2&quot;</span>))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> int(&#x27;2.5&#x27;) dá erro. Use float(&#x27;2.5&#x27;) primeiro.</p><h4 class="label mut">Sua vez</h4><p>Leia um preço e mostre com 10% de desconto.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>preco = <span class="b">float</span>(<span class="b">input</span>(<span class="s">&quot;Preço: &quot;</span>))
+<span class="b">print</span>(<span class="b">round</span>(preco * <span class="n">0.9</span>, <span class="n">2</span>))</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/04-conversao-e-numeros.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="4">Concluí e refiz sem olhar</label></article><article class="les" id="l5"><p class="label sig">Lição 05 · Básico</p><h3>Todos os operadores</h3><p>Operadores fazem contas, comparam e combinam valores.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>+ - * /</code></td><td>soma, subtrai, multiplica, divide (/ sempre dá float)</td></tr><tr><td><code>//  %  **</code></td><td>divisão inteira, resto, potência</td></tr><tr><td><code>= += -= *= /= //= %= **=</code></td><td>atribuir e atualizar</td></tr><tr><td><code>&amp;= |= ^= &gt;&gt;= &lt;&lt;=</code></td><td>atribuição bit a bit</td></tr><tr><td><code>== != &gt; &lt; &gt;= &lt;=</code></td><td>comparar (dá True ou False)</td></tr><tr><td><code>1 &lt; x &lt; 10</code></td><td>comparação encadeada</td></tr><tr><td><code>and  or  not</code></td><td>lógicos</td></tr><tr><td><code>is / is not</code></td><td>é o mesmo objeto? use com None</td></tr><tr><td><code>in / not in</code></td><td>está dentro?</td></tr><tr><td><code>&amp; | ^ ~ &lt;&lt; &gt;&gt;</code></td><td>operam nos bits</td></tr><tr><td><code>:=</code></td><td>atribui dentro de uma expressão (walrus)</td></tr><tr><td><code>ordem</code></td><td>() , ** , sinal , * / // % , + - , &lt;&lt; &gt;&gt; , &amp; , ^ , | , comparações , not , and , or</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code>a, b = <span class="n">17</span>, <span class="n">5</span>
+<span class="b">print</span>(a + b, a - b, a * b, a / b)
+<span class="b">print</span>(a // b, a % b, <span class="n">2</span> ** <span class="n">3</span>)
+a += <span class="n">3</span>
+<span class="b">print</span>(a, <span class="n">1</span> &lt; b &lt; <span class="n">10</span>)
+<span class="b">print</span>(a &gt; <span class="n">0</span> <span class="k">and</span> b &gt; <span class="n">0</span>, <span class="k">not</span> a == b)
+<span class="b">print</span>(<span class="s">&quot;py&quot;</span> <span class="k">in</span> <span class="s">&quot;python&quot;</span>, <span class="k">None</span> <span class="k">is</span> <span class="k">None</span>)
+<span class="b">print</span>(<span class="n">6</span> &amp; <span class="n">3</span>, <span class="n">6</span> | <span class="n">3</span>, <span class="n">6</span> ^ <span class="n">3</span>, ~<span class="n">6</span>, <span class="n">1</span> &lt;&lt; <span class="n">3</span>, <span class="n">16</span> &gt;&gt; <span class="n">2</span>)
+<span class="b">print</span>(<span class="n">2</span> + <span class="n">3</span> * <span class="n">4</span>, (<span class="n">2</span> + <span class="n">3</span>) * <span class="n">4</span>)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Confundir = (guardar) com == (comparar).</p><h4 class="label mut">Sua vez</h4><p>Descubra se um número é par.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>n = <span class="n">8</span>
+<span class="b">print</span>(n % <span class="n">2</span> == <span class="n">0</span>)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/05-todos-os-operadores.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="5">Concluí e refiz sem olhar</label></article><article class="les" id="l6"><p class="label sig">Lição 06 · Básico</p><h3>Textos (str)</h3><p>Texto é uma sequência de letras. A contagem começa em 0 e o texto não muda: os métodos criam um novo.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>t[0] t[-1]</code></td><td>primeira e última letra</td></tr><tr><td><code>t[a:b:passo]</code></td><td>fatia; t[::-1] inverte</td></tr><tr><td><code>len(t)</code></td><td>tamanho</td></tr><tr><td><code>upper lower title capitalize swapcase casefold</code></td><td>mudam maiúsculas</td></tr><tr><td><code>strip lstrip rstrip removeprefix removesuffix</code></td><td>limpam as pontas</td></tr><tr><td><code>split splitlines join partition</code></td><td>separam e juntam</td></tr><tr><td><code>replace find index count</code></td><td>trocam e procuram</td></tr><tr><td><code>startswith endswith</code></td><td>testam o começo e o fim</td></tr><tr><td><code>isdigit isalpha isalnum isspace isupper islower</code></td><td>testam o conteúdo</td></tr><tr><td><code>center ljust rjust zfill</code></td><td>alinham e completam</td></tr><tr><td><code>f&quot;{x:.2f}&quot;</code></td><td>f-string; {x:&gt;8} alinha, {x:,} milhar, {x:.0%} porcento, {x=} mostra nome</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code>t = <span class="s">&quot;  Python é legal  &quot;</span>
+s = t.strip()
+<span class="b">print</span>(s.upper(), <span class="b">len</span>(s))
+<span class="b">print</span>(s[<span class="n">0</span>], s[-<span class="n">1</span>], s[<span class="n">0</span>:<span class="n">6</span>], s[::-<span class="n">1</span>])
+<span class="b">print</span>(s.split(), <span class="s">&quot;-&quot;</span>.join([<span class="s">&quot;a&quot;</span>, <span class="s">&quot;b&quot;</span>]))
+<span class="b">print</span>(s.replace(<span class="s">&quot;legal&quot;</span>, <span class="s">&quot;top&quot;</span>), s.count(<span class="s">&quot;a&quot;</span>), s.find(<span class="s">&quot;é&quot;</span>))
+v = <span class="n">1234.5</span>
+<span class="b">print</span>(<span class="s">f&quot;</span><span class="s">R$ </span>{v:<span class="s">,.2f</span>}<span class="s"> | </span>{<span class="n">0.25</span>:<span class="s">.0%</span>}<span class="s"> | </span>{<span class="n">7</span>:<span class="s">03</span>}<span class="s"> | </span>{v=}<span class="s">&quot;</span>)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Tentar t[0] = &#x27;x&#x27;. Texto é imutável: crie outro.</p><h4 class="label mut">Sua vez</h4><p>Veja se &#x27;arara&#x27; é palíndromo.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>p = <span class="s">&quot;arara&quot;</span>
+<span class="b">print</span>(p == p[::-<span class="n">1</span>])</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/06-textos-str.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="6">Concluí e refiz sem olhar</label></article><article class="les" id="l7"><p class="label sig">Lição 07 · Básico</p><h3>Condição: if, elif, else</h3><p>O programa escolhe um caminho. O bloco de dentro é recuado 4 espaços e a linha de cima termina com dois pontos.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>if</code></td><td>se for verdade</td></tr><tr><td><code>elif</code></td><td>senão, se (pode ter vários)</td></tr><tr><td><code>else</code></td><td>em qualquer outro caso</td></tr><tr><td><code>if aninhado</code></td><td>um if dentro de outro</td></tr><tr><td><code>a if cond else b</code></td><td>if em uma linha</td></tr><tr><td><code>and / or / not</code></td><td>juntam condições</td></tr><tr><td><code>if lista:</code></td><td>vazio conta como False</td></tr><tr><td><code>x or &#x27;padrão&#x27;</code></td><td>usa o padrão se x for vazio</td></tr><tr><td><code>pass</code></td><td>bloco que ainda não faz nada</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code>nota = <span class="b">float</span>(<span class="b">input</span>(<span class="s">&quot;Nota: &quot;</span>))
+<span class="k">if</span> nota &gt;= <span class="n">7</span>:
+    <span class="b">print</span>(<span class="s">&quot;Aprovado&quot;</span>)
+<span class="k">elif</span> nota &gt;= <span class="n">5</span>:
+    <span class="b">print</span>(<span class="s">&quot;Recuperação&quot;</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">&quot;Reprovado&quot;</span>)
+status = <span class="s">&quot;ok&quot;</span> <span class="k">if</span> nota &gt;= <span class="n">5</span> <span class="k">else</span> <span class="s">&quot;estudar&quot;</span>
+nome = <span class="s">&quot;&quot;</span> <span class="k">or</span> <span class="s">&quot;Visitante&quot;</span>
+<span class="b">print</span>(status, nome)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Esquecer os dois pontos ou misturar recuos: SyntaxError / IndentationError.</p><h4 class="label mut">Sua vez</h4><p>Diga se um número é positivo, negativo ou zero.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>n = -<span class="n">3</span>
+<span class="k">if</span> n &gt; <span class="n">0</span>:
+    <span class="b">print</span>(<span class="s">&quot;positivo&quot;</span>)
+<span class="k">elif</span> n &lt; <span class="n">0</span>:
+    <span class="b">print</span>(<span class="s">&quot;negativo&quot;</span>)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">&quot;zero&quot;</span>)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/07-condicao-if-elif-else.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="7">Concluí e refiz sem olhar</label></article><article class="les" id="l8"><p class="label sig">Lição 08 · Básico</p><h3>Condição: match / case</h3><p>Compara um valor com vários formatos. Existe a partir do Python 3.10.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>case 1:</code></td><td>valor exato</td></tr><tr><td><code>case &#x27;a&#x27; | &#x27;b&#x27;:</code></td><td>um ou outro</td></tr><tr><td><code>case [x, y]:</code></td><td>lista com dois itens</td></tr><tr><td><code>case [x, *resto]:</code></td><td>primeiro e o resto</td></tr><tr><td><code>case {&#x27;tipo&#x27;: t}:</code></td><td>dicionário com a chave</td></tr><tr><td><code>case int(n) if n &gt; 0:</code></td><td>tipo com condição extra</td></tr><tr><td><code>case _:</code></td><td>qualquer outra coisa</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">def</span> ver(x):
+    match x:
+        case <span class="n">0</span>:
+            <span class="k">return</span> <span class="s">&quot;zero&quot;</span>
+        case <span class="s">&quot;s&quot;</span> | <span class="s">&quot;sim&quot;</span>:
+            <span class="k">return</span> <span class="s">&quot;confirmado&quot;</span>
+        case [a, b]:
+            <span class="k">return</span> <span class="s">f&quot;</span><span class="s">par </span>{a}<span class="s">,</span>{b}<span class="s">&quot;</span>
+        case [a, *resto]:
+            <span class="k">return</span> <span class="s">f&quot;</span><span class="s">começa com </span>{a}<span class="s">&quot;</span>
+        case {<span class="s">&quot;tipo&quot;</span>: t}:
+            <span class="k">return</span> <span class="s">f&quot;</span><span class="s">tipo </span>{t}<span class="s">&quot;</span>
+        case <span class="b">int</span>(n) <span class="k">if</span> n &gt; <span class="n">0</span>:
+            <span class="k">return</span> <span class="s">&quot;positivo&quot;</span>
+        case _:
+            <span class="k">return</span> <span class="s">&quot;não sei&quot;</span>
+
+<span class="k">for</span> item <span class="k">in</span> [<span class="n">0</span>, <span class="s">&quot;sim&quot;</span>, [<span class="n">1</span>, <span class="n">2</span>], [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>], {<span class="s">&quot;tipo&quot;</span>: <span class="s">&quot;A&quot;</span>}, <span class="n">5</span>, -<span class="n">1</span>]:
+    <span class="b">print</span>(ver(item))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Colocar case _ antes dos outros: ele pega tudo.</p><h4 class="label mut">Sua vez</h4><p>Com match, traduza 1, 2, 3 em um, dois, três.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>n = <span class="n">2</span>
+match n:
+    case <span class="n">1</span>: <span class="b">print</span>(<span class="s">&quot;um&quot;</span>)
+    case <span class="n">2</span>: <span class="b">print</span>(<span class="s">&quot;dois&quot;</span>)
+    case <span class="n">3</span>: <span class="b">print</span>(<span class="s">&quot;três&quot;</span>)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/08-condicao-match-case.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="8">Concluí e refiz sem olhar</label></article><article class="les" id="l9"><p class="label sig">Lição 09 · Básico</p><h3>Repetição: while</h3><p>Repete enquanto a condição for verdadeira. Algo dentro precisa fazê-la ficar falsa.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>while cond:</code></td><td>repete enquanto for verdade</td></tr><tr><td><code>while True:</code></td><td>repete até um break</td></tr><tr><td><code>break</code></td><td>sai do laço</td></tr><tr><td><code>continue</code></td><td>pula para a próxima volta</td></tr><tr><td><code>else</code></td><td>roda se o laço terminar sem break</td></tr><tr><td><code>contador / acumulador</code></td><td>i += 1 e total += x</td></tr><tr><td><code>while (x := ...) :</code></td><td>lê e testa na mesma linha</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code>i = <span class="n">0</span>
+<span class="k">while</span> i &lt; <span class="n">5</span>:
+    i += <span class="n">1</span>
+    <span class="k">if</span> i == <span class="n">2</span>:
+        <span class="k">continue</span>
+    <span class="b">print</span>(i)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">&quot;fim sem break&quot;</span>)
+
+total = <span class="n">0</span>
+<span class="k">while</span> (txt := <span class="b">input</span>(<span class="s">&quot;Número (vazio sai): &quot;</span>)) != <span class="s">&quot;&quot;</span>:
+    total += <span class="b">int</span>(txt)
+<span class="b">print</span>(<span class="s">&quot;Total:&quot;</span>, total)
+
+<span class="k">while</span> <span class="k">True</span>:
+    <span class="k">break</span></code></pre></div>
+<p class="warn"><b>Erro comum:</b> Esquecer o i += 1: laço infinito (pare com Ctrl+C).</p><h4 class="label mut">Sua vez</h4><p>Faça uma contagem regressiva de 5 até 1.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>n = <span class="n">5</span>
+<span class="k">while</span> n &gt; <span class="n">0</span>:
+    <span class="b">print</span>(n)
+    n -= <span class="n">1</span></code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/09-repeticao-while.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="9">Concluí e refiz sem olhar</label></article><article class="les" id="l10"><p class="label sig">Lição 10 · Básico</p><h3>Repetição: for e range</h3><p>Percorre cada item de uma sequência. Use for quando souber o que percorrer e while quando depender de uma condição.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>for x in coisa:</code></td><td>lista, texto, dicionário, arquivo...</td></tr><tr><td><code>range(fim)</code></td><td>de 0 até fim-1</td></tr><tr><td><code>range(ini, fim, passo)</code></td><td>passo negativo conta para trás</td></tr><tr><td><code>enumerate(l, start=1)</code></td><td>posição e valor</td></tr><tr><td><code>zip(a, b, strict=True)</code></td><td>anda em duas listas juntas</td></tr><tr><td><code>reversed() sorted()</code></td><td>ao contrário e em ordem</td></tr><tr><td><code>break continue else</code></td><td>iguais ao while</td></tr><tr><td><code>for aninhado</code></td><td>laço dentro de laço</td></tr><tr><td><code>_</code></td><td>quando o valor não importa</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">6</span>):
+    <span class="b">print</span>(i, end=<span class="s">&quot; &quot;</span>)
+<span class="b">print</span>()
+<span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">10</span>, <span class="n">0</span>, -<span class="n">3</span>):
+    <span class="b">print</span>(i, end=<span class="s">&quot; &quot;</span>)
+<span class="b">print</span>()
+nomes, notas = [<span class="s">&quot;Ana&quot;</span>, <span class="s">&quot;Bia&quot;</span>], [<span class="n">8</span>, <span class="n">9</span>]
+<span class="k">for</span> pos, nome <span class="k">in</span> <span class="b">enumerate</span>(nomes, start=<span class="n">1</span>):
+    <span class="b">print</span>(pos, nome)
+<span class="k">for</span> nome, nota <span class="k">in</span> <span class="b">zip</span>(nomes, notas):
+    <span class="b">print</span>(nome, nota)
+<span class="k">for</span> linha <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">4</span>):
+    <span class="b">print</span>(<span class="s">&quot;*&quot;</span> * linha)
+<span class="k">for</span> n <span class="k">in</span> <span class="b">range</span>(<span class="n">2</span>, <span class="n">10</span>):
+    <span class="k">if</span> n == <span class="n">7</span>:
+        <span class="b">print</span>(<span class="s">&quot;achei&quot;</span>)
+        <span class="k">break</span>
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">&quot;não achei&quot;</span>)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Achar que range(1, 5) inclui o 5. Ele para no 4.</p><h4 class="label mut">Sua vez</h4><p>Mostre a tabuada do 7.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">1</span>, <span class="n">11</span>):
+    <span class="b">print</span>(<span class="s">f&quot;</span><span class="s">7 x </span>{i}<span class="s"> = </span>{<span class="n">7</span>*i}<span class="s">&quot;</span>)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/10-repeticao-for-e-range.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="10">Concluí e refiz sem olhar</label></article><article class="les" id="l11"><p class="label sig">Lição 11 · Básico</p><h3>Listas</h3><p>Coleção em ordem que pode mudar.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>append extend insert</code></td><td>adicionam</td></tr><tr><td><code>remove pop del clear</code></td><td>removem</td></tr><tr><td><code>index count</code></td><td>procuram e contam</td></tr><tr><td><code>sort(key=, reverse=) reverse</code></td><td>ordenam a própria lista</td></tr><tr><td><code>sorted(l)</code></td><td>cria cópia ordenada</td></tr><tr><td><code>copy() l[:]</code></td><td>copiam (b = a NÃO copia)</td></tr><tr><td><code>copy.deepcopy</code></td><td>copia listas dentro de listas</td></tr><tr><td><code>l[1:3] = [...]</code></td><td>troca um pedaço</td></tr><tr><td><code>a + b, l * 3, x in l</code></td><td>juntar, repetir, conferir</td></tr><tr><td><code>a, *b = l</code></td><td>desempacota</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code>l = [<span class="n">3</span>, <span class="n">1</span>, <span class="n">2</span>]
+l.append(<span class="n">5</span>); l.extend([<span class="n">4</span>, <span class="n">4</span>]); l.insert(<span class="n">0</span>, <span class="n">9</span>)
+<span class="b">print</span>(l)
+l.remove(<span class="n">9</span>); ultimo = l.pop(); <span class="k">del</span> l[<span class="n">0</span>]
+<span class="b">print</span>(l, ultimo, l.index(<span class="n">5</span>), l.count(<span class="n">4</span>))
+l.sort(reverse=<span class="k">True</span>)
+<span class="b">print</span>(l, <span class="b">sorted</span>(l), l[<span class="n">1</span>:<span class="n">3</span>])
+copia = l.copy(); copia.clear()
+primeiro, *resto = l
+matriz = [[<span class="n">1</span>, <span class="n">2</span>], [<span class="n">3</span>, <span class="n">4</span>]]
+<span class="b">print</span>(primeiro, resto, matriz[<span class="n">1</span>][<span class="n">0</span>], <span class="b">len</span>(l), <span class="b">sum</span>(l), <span class="b">max</span>(l))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> x = l.sort() deixa x como None.</p><h4 class="label mut">Sua vez</h4><p>Some só os números pares de uma lista.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>l = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>]
+total = <span class="n">0</span>
+<span class="k">for</span> n <span class="k">in</span> l:
+    <span class="k">if</span> n % <span class="n">2</span> == <span class="n">0</span>:
+        total += n
+<span class="b">print</span>(total)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/11-listas.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="11">Concluí e refiz sem olhar</label></article><article class="les" id="l12"><p class="label sig">Lição 12 · Básico</p><h3>Tuplas</h3><p>Como lista, mas não muda. Ótima para dados fixos.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>(1, 2)</code></td><td>cria</td></tr><tr><td><code>(1,)</code></td><td>um item precisa da vírgula</td></tr><tr><td><code>count index</code></td><td>únicos métodos</td></tr><tr><td><code>x, y = ponto</code></td><td>desempacota</td></tr><tr><td><code>chave de dicionário</code></td><td>tupla pode, lista não</td></tr><tr><td><code>namedtuple</code></td><td>tupla com nomes</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">from</span> collections <span class="k">import</span> namedtuple
+p = (<span class="n">10</span>, <span class="n">20</span>)
+x, y = p
+Ponto = namedtuple(<span class="s">&quot;Ponto&quot;</span>, <span class="s">&quot;x y&quot;</span>)
+q = Ponto(<span class="n">1</span>, <span class="n">2</span>)
+<span class="b">print</span>(x, y, p.count(<span class="n">10</span>), p.index(<span class="n">20</span>), (<span class="n">5</span>,), q.x)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> (5) é só o número 5.</p><h4 class="label mut">Sua vez</h4><p>Desempacote (&#x27;Ana&#x27;, 17, &#x27;SP&#x27;).</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>nome, num, uf = (<span class="s">&quot;Ana&quot;</span>, <span class="n">17</span>, <span class="s">&quot;SP&quot;</span>)
+<span class="b">print</span>(nome, num, uf)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/12-tuplas.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="12">Concluí e refiz sem olhar</label></article><article class="les" id="l13"><p class="label sig">Lição 13 · Básico</p><h3>Conjuntos (set)</h3><p>Coleção sem itens repetidos e sem ordem garantida.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>{1, 2} / set()</code></td><td>cria ({} é dicionário vazio)</td></tr><tr><td><code>add update</code></td><td>adicionam</td></tr><tr><td><code>remove discard pop clear</code></td><td>removem (discard não dá erro)</td></tr><tr><td><code>a | b</code></td><td>união</td></tr><tr><td><code>a &amp; b</code></td><td>o que há nos dois</td></tr><tr><td><code>a - b</code></td><td>só em a</td></tr><tr><td><code>a ^ b</code></td><td>só em um deles</td></tr><tr><td><code>&lt;= &gt;= isdisjoint</code></td><td>subconjunto, superconjunto, nada em comum</td></tr><tr><td><code>frozenset</code></td><td>conjunto que não muda</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code>a, b = {<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>}, {<span class="n">3</span>, <span class="n">4</span>}
+a.add(<span class="n">9</span>); a.discard(<span class="n">100</span>); a.remove(<span class="n">9</span>)
+<span class="b">print</span>(a | b, a &amp; b, a - b, a ^ b)
+<span class="b">print</span>({<span class="n">1</span>} &lt;= a, a.isdisjoint({<span class="n">8</span>}), <span class="b">frozenset</span>(a))
+<span class="b">print</span>(<span class="b">set</span>([<span class="n">1</span>, <span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>]))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Tentar a[0]: conjunto não tem posição.</p><h4 class="label mut">Sua vez</h4><p>Remova repetidos de uma lista.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>l = [<span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">3</span>]
+<span class="b">print</span>(<span class="b">list</span>(<span class="b">set</span>(l)))</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/13-conjuntos-set.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="13">Concluí e refiz sem olhar</label></article><article class="les" id="l14"><p class="label sig">Lição 14 · Básico</p><h3>Dicionários</h3><p>Guarda pares chave: valor, como uma agenda.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>d[chave]</code></td><td>lê (erro se não existir)</td></tr><tr><td><code>get(k, padrão)</code></td><td>lê sem erro</td></tr><tr><td><code>d[k] = v</code></td><td>cria ou troca</td></tr><tr><td><code>keys values items</code></td><td>percorrem</td></tr><tr><td><code>pop popitem del clear</code></td><td>removem</td></tr><tr><td><code>update  d1 | d2</code></td><td>juntam</td></tr><tr><td><code>setdefault</code></td><td>cria se não existir</td></tr><tr><td><code>dict.fromkeys</code></td><td>várias chaves com um valor</td></tr><tr><td><code>k in d</code></td><td>a chave existe?</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code>d = {<span class="s">&quot;nome&quot;</span>: <span class="s">&quot;Ana&quot;</span>, <span class="s">&quot;idade&quot;</span>: <span class="n">20</span>}
+d[<span class="s">&quot;cidade&quot;</span>] = <span class="s">&quot;SP&quot;</span>
+<span class="b">print</span>(d[<span class="s">&quot;nome&quot;</span>], d.get(<span class="s">&quot;x&quot;</span>, <span class="s">&quot;não tem&quot;</span>), <span class="s">&quot;idade&quot;</span> <span class="k">in</span> d)
+<span class="k">for</span> chave, valor <span class="k">in</span> d.items():
+    <span class="b">print</span>(chave, <span class="s">&quot;-&gt;&quot;</span>, valor)
+d.pop(<span class="s">&quot;cidade&quot;</span>); d.setdefault(<span class="s">&quot;pontos&quot;</span>, <span class="n">0</span>)
+d.update({<span class="s">&quot;idade&quot;</span>: <span class="n">21</span>})
+<span class="b">print</span>(d | {<span class="s">&quot;ok&quot;</span>: <span class="k">True</span>}, <span class="b">list</span>(d.keys()), <span class="b">list</span>(d.values()))
+<span class="b">print</span>(<span class="b">dict</span>.fromkeys(<span class="s">&quot;abc&quot;</span>, <span class="n">0</span>))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> d[&#x27;x&#x27;] sem existir: KeyError. Use get.</p><h4 class="label mut">Sua vez</h4><p>Conte as letras de &#x27;banana&#x27;.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>c = {}
+<span class="k">for</span> letra <span class="k">in</span> <span class="s">&quot;banana&quot;</span>:
+    c[letra] = c.get(letra, <span class="n">0</span>) + <span class="n">1</span>
+<span class="b">print</span>(c)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/14-dicionarios.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="14">Concluí e refiz sem olhar</label></article><article class="les" id="l15"><p class="label sig">Lição 15 · Intermediário</p><h3>Comprehensions</h3><p>Criam coleções em uma linha, juntando for e if.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>[x for x in s]</code></td><td>lista</td></tr><tr><td><code>[x for x in s if c]</code></td><td>com filtro</td></tr><tr><td><code>[a if c else b for x in s]</code></td><td>com escolha</td></tr><tr><td><code>[... for a in A for b in B]</code></td><td>dois laços</td></tr><tr><td><code>{x for x in s}</code></td><td>conjunto</td></tr><tr><td><code>{k: v for ...}</code></td><td>dicionário</td></tr><tr><td><code>(x for x in s)</code></td><td>gerador, economiza memória</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code>q = [n**<span class="n">2</span> <span class="k">for</span> n <span class="k">in</span> <span class="b">range</span>(<span class="n">6</span>)]
+pares = [n <span class="k">for</span> n <span class="k">in</span> <span class="b">range</span>(<span class="n">10</span>) <span class="k">if</span> n % <span class="n">2</span> == <span class="n">0</span>]
+tipo = [<span class="s">&quot;par&quot;</span> <span class="k">if</span> n % <span class="n">2</span> == <span class="n">0</span> <span class="k">else</span> <span class="s">&quot;ímpar&quot;</span> <span class="k">for</span> n <span class="k">in</span> <span class="b">range</span>(<span class="n">4</span>)]
+duplas = [(a, b) <span class="k">for</span> a <span class="k">in</span> <span class="s">&quot;ab&quot;</span> <span class="k">for</span> b <span class="k">in</span> <span class="b">range</span>(<span class="n">2</span>)]
+<span class="b">print</span>(q, pares, tipo, duplas)
+<span class="b">print</span>({n % <span class="n">3</span> <span class="k">for</span> n <span class="k">in</span> <span class="b">range</span>(<span class="n">9</span>)})
+<span class="b">print</span>({n: n*n <span class="k">for</span> n <span class="k">in</span> <span class="b">range</span>(<span class="n">4</span>)})
+<span class="b">print</span>(<span class="b">sum</span>(n <span class="k">for</span> n <span class="k">in</span> <span class="b">range</span>(<span class="n">101</span>)))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Fazer comprehension enorme. Se ficar difícil de ler, use for normal.</p><h4 class="label mut">Sua vez</h4><p>Deixe em maiúsculas os nomes com mais de 3 letras.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>nomes = [<span class="s">&quot;ana&quot;</span>, <span class="s">&quot;carla&quot;</span>, <span class="s">&quot;joão&quot;</span>]
+<span class="b">print</span>([n.upper() <span class="k">for</span> n <span class="k">in</span> nomes <span class="k">if</span> <span class="b">len</span>(n) &gt; <span class="n">3</span>])</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/15-comprehensions.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="15">Concluí e refiz sem olhar</label></article><article class="les" id="l16"><p class="label sig">Lição 16 · Intermediário</p><h3>Funções</h3><p>Um bloco com nome, que você escreve uma vez e usa muitas.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>def nome():</code></td><td>cria</td></tr><tr><td><code>return</code></td><td>devolve (sem ele, None)</td></tr><tr><td><code>return a, b</code></td><td>devolve vários</td></tr><tr><td><code>f(x, y)</code></td><td>argumentos por posição</td></tr><tr><td><code>f(b=2, a=1)</code></td><td>por nome</td></tr><tr><td><code>def f(x=10)</code></td><td>valor padrão</td></tr><tr><td><code>*args</code></td><td>vários argumentos soltos (tupla)</td></tr><tr><td><code>**kwargs</code></td><td>vários nomeados (dicionário)</td></tr><tr><td><code>def f(a, /, b, *, c)</code></td><td>a só por posição, c só por nome</td></tr><tr><td><code>f(*lista, **dic)</code></td><td>espalha valores</td></tr><tr><td><code>&quot;&quot;&quot;docstring&quot;&quot;&quot;</code></td><td>explica a função; veja com help()</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">def</span> saudar(nome, frase=<span class="s">&quot;Oi&quot;</span>):
+    <span class="s">&quot;&quot;&quot;Devolve uma saudação.&quot;&quot;&quot;</span>
+    <span class="k">return</span> <span class="s">f&quot;</span>{frase}<span class="s">, </span>{nome}<span class="s">&quot;</span>
+
+<span class="k">def</span> tudo(a, /, b, *args, c=<span class="n">0</span>, **kwargs):
+    <span class="k">return</span> a, b, args, c, kwargs
+
+<span class="k">def</span> minmax(l):
+    <span class="k">return</span> <span class="b">min</span>(l), <span class="b">max</span>(l)
+
+<span class="b">print</span>(saudar(<span class="s">&quot;Ana&quot;</span>), <span class="s">&quot;|&quot;</span>, saudar(frase=<span class="s">&quot;Olá&quot;</span>, nome=<span class="s">&quot;Bia&quot;</span>))
+<span class="b">print</span>(tudo(<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>, <span class="n">4</span>, c=<span class="n">5</span>, z=<span class="n">6</span>))
+menor, maior = minmax([<span class="n">4</span>, <span class="n">9</span>, <span class="n">1</span>])
+<span class="b">print</span>(menor, maior, saudar(*[<span class="s">&quot;Leo&quot;</span>, <span class="s">&quot;E aí&quot;</span>]), saudar.<span class="b">__doc__</span>)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> def f(l=[]): a lista é compartilhada. Use l=None e crie dentro.</p><h4 class="label mut">Sua vez</h4><p>Crie uma função que devolve a média de vários números.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">def</span> media(*n):
+    <span class="k">return</span> <span class="b">sum</span>(n) / <span class="b">len</span>(n) <span class="k">if</span> n <span class="k">else</span> <span class="n">0</span>
+<span class="b">print</span>(media(<span class="n">6</span>, <span class="n">8</span>, <span class="n">10</span>))</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/16-funcoes.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="16">Concluí e refiz sem olhar</label></article><article class="les" id="l17"><p class="label sig">Lição 17 · Intermediário</p><h3>Escopo, lambda e recursão</h3><p>Onde cada variável existe e outras formas de usar funções.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>local / global</code></td><td>dentro da função / no arquivo</td></tr><tr><td><code>global x</code></td><td>altera a variável do arquivo</td></tr><tr><td><code>nonlocal x</code></td><td>altera a da função de fora</td></tr><tr><td><code>lambda x: x*2</code></td><td>função curta sem nome</td></tr><tr><td><code>map(f, s) filter(f, s)</code></td><td>transforma e filtra</td></tr><tr><td><code>sorted(key=lambda ...)</code></td><td>ordena por um critério</td></tr><tr><td><code>any() all()</code></td><td>algum? todos?</td></tr><tr><td><code>functools.reduce</code></td><td>acumula em um valor</td></tr><tr><td><code>recursão</code></td><td>função que chama a si mesma, com um ponto de parada</td></tr><tr><td><code>closure</code></td><td>função que lembra valores</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">from</span> functools <span class="k">import</span> reduce
+total = <span class="n">0</span>
+<span class="k">def</span> somar(n):
+    <span class="k">global</span> total
+    total += n
+
+<span class="k">def</span> contador():
+    c = <span class="n">0</span>
+    <span class="k">def</span> mais():
+        <span class="k">nonlocal</span> c
+        c += <span class="n">1</span>
+        <span class="k">return</span> c
+    <span class="k">return</span> mais
+
+<span class="k">def</span> fatorial(n):
+    <span class="k">return</span> <span class="n">1</span> <span class="k">if</span> n &lt;= <span class="n">1</span> <span class="k">else</span> n * fatorial(n - <span class="n">1</span>)
+
+somar(<span class="n">5</span>); m = contador(); m()
+nums = [<span class="n">3</span>, <span class="n">1</span>, <span class="n">4</span>]
+<span class="b">print</span>(total, m(), fatorial(<span class="n">5</span>))
+<span class="b">print</span>(<span class="b">list</span>(<span class="b">map</span>(<span class="k">lambda</span> x: x*<span class="n">2</span>, nums)), <span class="b">list</span>(<span class="b">filter</span>(<span class="k">lambda</span> x: x &gt; <span class="n">2</span>, nums)))
+<span class="b">print</span>(<span class="b">sorted</span>([<span class="s">&quot;bb&quot;</span>, <span class="s">&quot;a&quot;</span>, <span class="s">&quot;ccc&quot;</span>], key=<span class="b">len</span>), <span class="b">any</span>(n &gt; <span class="n">3</span> <span class="k">for</span> n <span class="k">in</span> nums), <span class="b">all</span>(nums))
+<span class="b">print</span>(reduce(<span class="k">lambda</span> a, b: a * b, nums))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Recursão sem ponto de parada: RecursionError.</p><h4 class="label mut">Sua vez</h4><p>Ordene pessoas (nome, nota) pela maior nota.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>p = [(<span class="s">&quot;Ana&quot;</span>, <span class="n">7</span>), (<span class="s">&quot;Bia&quot;</span>, <span class="n">9</span>)]
+<span class="b">print</span>(<span class="b">sorted</span>(p, key=<span class="k">lambda</span> x: x[<span class="n">1</span>], reverse=<span class="k">True</span>))</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/17-escopo-lambda-e-recursao.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="17">Concluí e refiz sem olhar</label></article><article class="les" id="l18"><p class="label sig">Lição 18 · Intermediário</p><h3>Erros e exceções</h3><p>Trate problemas sem o programa quebrar. Leia o erro de baixo para cima.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>try / except</code></td><td>tenta e trata</td></tr><tr><td><code>except (A, B) as e</code></td><td>vários tipos, guardando o erro</td></tr><tr><td><code>else</code></td><td>roda se não houve erro</td></tr><tr><td><code>finally</code></td><td>roda sempre</td></tr><tr><td><code>raise ValueError(&#x27;...&#x27;)</code></td><td>cria um erro</td></tr><tr><td><code>raise ... from e</code></td><td>guarda a causa</td></tr><tr><td><code>class MeuErro(Exception)</code></td><td>erro próprio</td></tr><tr><td><code>comuns</code></td><td>SyntaxError, NameError, TypeError, ValueError, KeyError, IndexError, ZeroDivisionError, FileNotFoundError, AttributeError</td></tr><tr><td><code>breakpoint()</code></td><td>pausa para investigar</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">class</span> SaldoErro(<span class="b">Exception</span>):
+    <span class="k">pass</span>
+
+<span class="k">def</span> sacar(saldo, v):
+    <span class="k">if</span> v &gt; saldo:
+        <span class="k">raise</span> SaldoErro(<span class="s">&quot;saldo insuficiente&quot;</span>)
+    <span class="k">return</span> saldo - v
+
+<span class="k">try</span>:
+    n = <span class="b">int</span>(<span class="b">input</span>(<span class="s">&quot;Número: &quot;</span>))
+    <span class="b">print</span>(<span class="n">10</span> / n)
+<span class="k">except</span> (<span class="b">ValueError</span>, <span class="b">ZeroDivisionError</span>) <span class="k">as</span> e:
+    <span class="b">print</span>(<span class="s">&quot;Erro:&quot;</span>, e)
+<span class="k">else</span>:
+    <span class="b">print</span>(<span class="s">&quot;deu certo&quot;</span>)
+<span class="k">finally</span>:
+    <span class="b">print</span>(<span class="s">&quot;sempre roda&quot;</span>)
+
+<span class="k">try</span>:
+    sacar(<span class="n">10</span>, <span class="n">50</span>)
+<span class="k">except</span> SaldoErro <span class="k">as</span> e:
+    <span class="b">print</span>(e)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Usar except: vazio, que esconde qualquer erro.</p><h4 class="label mut">Sua vez</h4><p>Peça um número até a pessoa digitar certo.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">while</span> <span class="k">True</span>:
+    <span class="k">try</span>:
+        n = <span class="b">int</span>(<span class="b">input</span>(<span class="s">&quot;Número: &quot;</span>))
+        <span class="k">break</span>
+    <span class="k">except</span> <span class="b">ValueError</span>:
+        <span class="b">print</span>(<span class="s">&quot;Tente de novo&quot;</span>)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/18-erros-e-excecoes.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="18">Concluí e refiz sem olhar</label></article><article class="les" id="l19"><p class="label sig">Lição 19 · Intermediário</p><h3>Arquivos, JSON e CSV</h3><p>Salve dados para não perder quando o programa fechar.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>&quot;r&quot; &quot;w&quot; &quot;a&quot; &quot;x&quot;</code></td><td>ler, sobrescrever, acrescentar, criar novo</td></tr><tr><td><code>&quot;b&quot; &quot;+&quot;</code></td><td>binário; ler e escrever</td></tr><tr><td><code>with open(...) as f</code></td><td>fecha sozinho</td></tr><tr><td><code>encoding=&quot;utf-8&quot;</code></td><td>acentos certos</td></tr><tr><td><code>read readline readlines</code></td><td>leem</td></tr><tr><td><code>write writelines</code></td><td>escrevem</td></tr><tr><td><code>pathlib.Path</code></td><td>exists, mkdir, read_text, write_text, glob, unlink</td></tr><tr><td><code>json.dump/load dumps/loads</code></td><td>dados em JSON</td></tr><tr><td><code>csv.writer / DictReader</code></td><td>planilhas CSV</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> json, csv
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">with</span> <span class="b">open</span>(<span class="s">&quot;notas.txt&quot;</span>, <span class="s">&quot;w&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+    f.write(<span class="s">&quot;linha 1\n&quot;</span>)
+<span class="k">with</span> <span class="b">open</span>(<span class="s">&quot;notas.txt&quot;</span>, <span class="s">&quot;a&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+    f.writelines([<span class="s">&quot;linha 2\n&quot;</span>])
+<span class="k">with</span> <span class="b">open</span>(<span class="s">&quot;notas.txt&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+    <span class="k">for</span> linha <span class="k">in</span> f:
+        <span class="b">print</span>(linha.strip())
+Path(<span class="s">&quot;d.json&quot;</span>).write_text(json.dumps({<span class="s">&quot;nome&quot;</span>: <span class="s">&quot;João&quot;</span>}, ensure_ascii=<span class="k">False</span>), encoding=<span class="s">&quot;utf-8&quot;</span>)
+<span class="b">print</span>(json.loads(Path(<span class="s">&quot;d.json&quot;</span>).read_text(encoding=<span class="s">&quot;utf-8&quot;</span>)), Path(<span class="s">&quot;d.json&quot;</span>).exists())
+<span class="k">with</span> <span class="b">open</span>(<span class="s">&quot;p.csv&quot;</span>, <span class="s">&quot;w&quot;</span>, newline=<span class="s">&quot;&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+    w = csv.writer(f)
+    w.writerow([<span class="s">&quot;nome&quot;</span>, <span class="s">&quot;nota&quot;</span>]); w.writerow([<span class="s">&quot;Ana&quot;</span>, <span class="n">9</span>])
+<span class="k">with</span> <span class="b">open</span>(<span class="s">&quot;p.csv&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+    <span class="b">print</span>(<span class="b">list</span>(csv.DictReader(f)))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Abrir com &#x27;w&#x27; um arquivo que você queria manter: o conteúdo é apagado.</p><h4 class="label mut">Sua vez</h4><p>Salve uma lista de tarefas, uma por linha.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code>tarefas = [<span class="s">&quot;estudar&quot;</span>, <span class="s">&quot;treinar&quot;</span>]
+<span class="k">with</span> <span class="b">open</span>(<span class="s">&quot;t.txt&quot;</span>, <span class="s">&quot;w&quot;</span>, encoding=<span class="s">&quot;utf-8&quot;</span>) <span class="k">as</span> f:
+    f.write(<span class="s">&quot;\n&quot;</span>.join(tarefas))</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/19-arquivos-json-e-csv.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="19">Concluí e refiz sem olhar</label></article><article class="les" id="l20"><p class="label sig">Lição 20 · Intermediário</p><h3>Módulos, pip e venv</h3><p>Reaproveite código seu e de outras pessoas.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>import m</code></td><td>usa m.funcao()</td></tr><tr><td><code>from m import f</code></td><td>traz só f</td></tr><tr><td><code>import m as x</code></td><td>apelido</td></tr><tr><td><code>pacote</code></td><td>pasta com módulos e __init__.py</td></tr><tr><td><code>if __name__ == &quot;__main__&quot;:</code></td><td>roda só quando o arquivo é executado</td></tr><tr><td><code>python -m venv .venv</code></td><td>ambiente separado por projeto</td></tr><tr><td><code>ativar</code></td><td>.venv\Scripts\activate (Windows) ou source .venv/bin/activate</td></tr><tr><td><code>pip install nome</code></td><td>instala; pip uninstall, pip list</td></tr><tr><td><code>pip freeze &gt; requirements.txt</code></td><td>anota dependências; pip install -r instala</td></tr><tr><td><code>dir() help()</code></td><td>exploram um módulo</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> math <span class="k">as</span> m
+<span class="k">from</span> random <span class="k">import</span> choice
+
+<span class="k">def</span> principal():
+    <span class="b">print</span>(m.pi, choice([<span class="s">&quot;a&quot;</span>]))
+
+<span class="k">if</span> <span class="b">__name__</span> == <span class="s">&quot;__main__&quot;</span>:
+    principal()
+    <span class="b">print</span>(<span class="s">&quot;sqrt&quot;</span> <span class="k">in</span> <span class="b">dir</span>(m))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Chamar seu arquivo de random.py ou math.py: ele esconde o módulo verdadeiro.</p><h4 class="label mut">Sua vez</h4><p>Importe só sqrt e use com 81.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">from</span> math <span class="k">import</span> sqrt
+<span class="b">print</span>(sqrt(<span class="n">81</span>))</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/20-modulos-pip-e-venv.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="20">Concluí e refiz sem olhar</label></article><article class="les" id="l21"><p class="label sig">Lição 21 · Intermediário</p><h3>Biblioteca padrão</h3><p>Ferramentas que já vêm com o Python.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>random</code></td><td>randint, choice, shuffle, sample</td></tr><tr><td><code>secrets</code></td><td>sorteio seguro para senhas</td></tr><tr><td><code>datetime</code></td><td>date, datetime, timedelta, strftime, strptime</td></tr><tr><td><code>time</code></td><td>sleep, medir tempo</td></tr><tr><td><code>collections</code></td><td>Counter, defaultdict, deque</td></tr><tr><td><code>itertools</code></td><td>product, permutations, combinations, chain, groupby</td></tr><tr><td><code>re</code></td><td>search, findall, sub (padrões de texto)</td></tr><tr><td><code>os / sys / shutil</code></td><td>sistema, argumentos, copiar arquivos</td></tr><tr><td><code>statistics</code></td><td>mean, median, mode</td></tr><tr><td><code>argparse / logging</code></td><td>comandos no terminal e registros</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> random, re, statistics, sys
+<span class="k">from</span> datetime <span class="k">import</span> date, timedelta
+<span class="k">from</span> collections <span class="k">import</span> Counter, defaultdict, deque
+<span class="k">from</span> itertools <span class="k">import</span> combinations
+random.seed(<span class="n">1</span>)
+<span class="b">print</span>(random.randint(<span class="n">1</span>, <span class="n">6</span>), random.choice(<span class="s">&quot;abc&quot;</span>))
+<span class="b">print</span>(date(<span class="n">2026</span>, <span class="n">1</span>, <span class="n">1</span>) + timedelta(days=<span class="n">30</span>), date.today().strftime(<span class="s">&quot;%d/%m/%Y&quot;</span>))
+<span class="b">print</span>(Counter(<span class="s">&quot;banana&quot;</span>).most_common(<span class="n">2</span>))
+g = defaultdict(<span class="b">list</span>); g[<span class="s">&quot;a&quot;</span>].append(<span class="n">1</span>)
+f = deque([<span class="n">1</span>, <span class="n">2</span>]); f.appendleft(<span class="n">0</span>)
+<span class="b">print</span>(<span class="b">dict</span>(g), f, <span class="b">list</span>(combinations(<span class="s">&quot;abc&quot;</span>, <span class="n">2</span>)))
+<span class="b">print</span>(re.findall(<span class="s">r&quot;\d+&quot;</span>, <span class="s">&quot;a1 b22&quot;</span>), re.sub(<span class="s">r&quot;\s+&quot;</span>, <span class="s">&quot; &quot;</span>, <span class="s">&quot;a    b&quot;</span>))
+<span class="b">print</span>(statistics.mean([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]), sys.version_info.major)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Reescrever algo que já existe pronto. Procure antes na documentação.</p><h4 class="label mut">Sua vez</h4><p>Sorteie 6 números diferentes de 1 a 60.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> random
+<span class="b">print</span>(<span class="b">sorted</span>(random.sample(<span class="b">range</span>(<span class="n">1</span>, <span class="n">61</span>), <span class="n">6</span>)))</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/21-biblioteca-padrao.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="21">Concluí e refiz sem olhar</label></article><article class="les" id="l22"><p class="label sig">Lição 22 · Avançado</p><h3>Classes e objetos</h3><p>Classe é o molde; objeto é o que sai do molde.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>class Nome:</code></td><td>cria o molde</td></tr><tr><td><code>__init__</code></td><td>roda ao criar o objeto</td></tr><tr><td><code>self</code></td><td>o próprio objeto</td></tr><tr><td><code>atributo / método</code></td><td>dado / ação</td></tr><tr><td><code>atributo de classe</code></td><td>compartilhado por todos</td></tr><tr><td><code>@classmethod</code></td><td>recebe a classe (cls)</td></tr><tr><td><code>@staticmethod</code></td><td>não recebe nem self nem cls</td></tr><tr><td><code>@property / setter</code></td><td>método usado como atributo, com validação</td></tr><tr><td><code>_x  __x</code></td><td>privado por convenção / nome embaralhado</td></tr><tr><td><code>__str__ __repr__</code></td><td>como o objeto aparece</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">class</span> Conta:
+    banco = <span class="s">&quot;Py&quot;</span>
+    <span class="k">def</span> __init__(self, dono, saldo=<span class="n">0</span>):
+        self.dono = dono
+        self.saldo = saldo
+    @<span class="b">property</span>
+    <span class="k">def</span> saldo(self):
+        <span class="k">return</span> self._saldo
+    @saldo.setter
+    <span class="k">def</span> saldo(self, v):
+        <span class="k">if</span> v &lt; <span class="n">0</span>:
+            <span class="k">raise</span> <span class="b">ValueError</span>(<span class="s">&quot;negativo&quot;</span>)
+        self._saldo = v
+    <span class="k">def</span> depositar(self, v):
+        self.saldo += v
+    @<span class="b">classmethod</span>
+    <span class="k">def</span> vip(cls, dono):
+        <span class="k">return</span> cls(dono, <span class="n">100</span>)
+    @<span class="b">staticmethod</span>
+    <span class="k">def</span> valido(v):
+        <span class="k">return</span> v &gt; <span class="n">0</span>
+    <span class="k">def</span> __str__(self):
+        <span class="k">return</span> <span class="s">f&quot;</span>{self.dono}<span class="s">: </span>{self.saldo}<span class="s">&quot;</span>
+
+c = Conta.vip(<span class="s">&quot;Ana&quot;</span>); c.depositar(<span class="n">50</span>)
+<span class="b">print</span>(c, Conta.valido(-<span class="n">1</span>), c.banco)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Esquecer o self no método: TypeError.</p><h4 class="label mut">Sua vez</h4><p>Crie a classe Cachorro com nome e o método latir.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">class</span> Cachorro:
+    <span class="k">def</span> __init__(self, nome):
+        self.nome = nome
+    <span class="k">def</span> latir(self):
+        <span class="k">return</span> <span class="s">f&quot;</span>{self.nome}<span class="s">: au au</span><span class="s">&quot;</span>
+<span class="b">print</span>(Cachorro(<span class="s">&quot;Rex&quot;</span>).latir())</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/22-classes-e-objetos.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="22">Concluí e refiz sem olhar</label></article><article class="les" id="l23"><p class="label sig">Lição 23 · Avançado</p><h3>Herança, dataclass e métodos especiais</h3><p>Uma classe pode aproveitar outra e se comportar como os tipos do Python.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>class B(A):</code></td><td>herda</td></tr><tr><td><code>super().__init__()</code></td><td>chama a classe mãe</td></tr><tr><td><code>sobrescrever</code></td><td>refazer um método</td></tr><tr><td><code>herança múltipla / MRO</code></td><td>várias mães; ordem em B.__mro__</td></tr><tr><td><code>polimorfismo</code></td><td>mesmo método, respostas diferentes</td></tr><tr><td><code>ABC @abstractmethod</code></td><td>obriga as filhas a criar</td></tr><tr><td><code>@dataclass</code></td><td>cria __init__, __repr__ e __eq__</td></tr><tr><td><code>Enum</code></td><td>opções fixas</td></tr><tr><td><code>__len__ __getitem__ __iter__</code></td><td>agir como coleção</td></tr><tr><td><code>__eq__ __lt__ __add__</code></td><td>comparar e somar</td></tr><tr><td><code>__slots__</code></td><td>limita atributos</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">from</span> abc <span class="k">import</span> ABC, abstractmethod
+<span class="k">from</span> dataclasses <span class="k">import</span> dataclass, field
+<span class="k">from</span> enum <span class="k">import</span> Enum
+
+<span class="k">class</span> Animal(ABC):
+    <span class="k">def</span> __init__(self, nome):
+        self.nome = nome
+    @abstractmethod
+    <span class="k">def</span> som(self): ...
+
+<span class="k">class</span> Gato(Animal):
+    <span class="k">def</span> __init__(self, nome):
+        <span class="b">super</span>().__init__(nome)
+    <span class="k">def</span> som(self):
+        <span class="k">return</span> <span class="s">&quot;miau&quot;</span>
+
+<span class="k">class</span> Cor(Enum):
+    AZUL = <span class="n">1</span>
+
+@dataclass(order=<span class="k">True</span>)
+<span class="k">class</span> Item:
+    preco: <span class="b">float</span>
+    tags: <span class="b">list</span> = field(default_factory=<span class="b">list</span>)
+    <span class="k">def</span> __add__(self, o):
+        <span class="k">return</span> Item(self.preco + o.preco)
+
+<span class="b">print</span>(Gato(<span class="s">&quot;Mia&quot;</span>).som(), Cor.AZUL.name)
+<span class="b">print</span>(Item(<span class="n">2</span>) + Item(<span class="n">3</span>), Item(<span class="n">1</span>) &lt; Item(<span class="n">2</span>))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Não chamar super().__init__ e ficar sem os atributos da mãe.</p><h4 class="label mut">Sua vez</h4><p>Crie uma dataclass Aluno com nome e nota.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">from</span> dataclasses <span class="k">import</span> dataclass
+@dataclass
+<span class="k">class</span> Aluno:
+    nome: <span class="b">str</span>
+    nota: <span class="b">float</span>
+<span class="b">print</span>(Aluno(<span class="s">&quot;Ana&quot;</span>, <span class="n">9</span>))</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/23-heranca-dataclass-e-metodos-especiais.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="23">Concluí e refiz sem olhar</label></article><article class="les" id="l24"><p class="label sig">Lição 24 · Avançado</p><h3>Iteradores, geradores, decoradores e with</h3><p>Recursos para código eficiente e reutilizável.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>iter() next()</code></td><td>pegam um item por vez</td></tr><tr><td><code>__iter__ __next__</code></td><td>seu próprio iterador</td></tr><tr><td><code>yield</code></td><td>gerador: entrega e pausa</td></tr><tr><td><code>yield from</code></td><td>repassa outro gerador</td></tr><tr><td><code>@decorador</code></td><td>envolve uma função</td></tr><tr><td><code>functools.wraps</code></td><td>mantém nome e docstring</td></tr><tr><td><code>lru_cache</code></td><td>guarda resultados</td></tr><tr><td><code>__enter__ __exit__</code></td><td>seu próprio with</td></tr><tr><td><code>@contextmanager</code></td><td>with com yield</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">from</span> functools <span class="k">import</span> wraps, lru_cache
+<span class="k">from</span> contextlib <span class="k">import</span> contextmanager
+
+<span class="k">def</span> pares(n):
+    <span class="k">for</span> i <span class="k">in</span> <span class="b">range</span>(<span class="n">0</span>, n, <span class="n">2</span>):
+        <span class="k">yield</span> i
+
+<span class="k">def</span> avisar(f):
+    @wraps(f)
+    <span class="k">def</span> novo(*a, **k):
+        <span class="b">print</span>(<span class="s">&quot;chamando&quot;</span>, f.<span class="b">__name__</span>)
+        <span class="k">return</span> f(*a, **k)
+    <span class="k">return</span> novo
+
+@avisar
+<span class="k">def</span> dobro(x):
+    <span class="k">return</span> x * <span class="n">2</span>
+
+@lru_cache
+<span class="k">def</span> fib(n):
+    <span class="k">return</span> n <span class="k">if</span> n &lt; <span class="n">2</span> <span class="k">else</span> fib(n-<span class="n">1</span>) + fib(n-<span class="n">2</span>)
+
+@contextmanager
+<span class="k">def</span> bloco():
+    <span class="b">print</span>(<span class="s">&quot;entrou&quot;</span>)
+    <span class="k">try</span>:
+        <span class="k">yield</span>
+    <span class="k">finally</span>:
+        <span class="b">print</span>(<span class="s">&quot;saiu&quot;</span>)
+
+g = pares(<span class="n">10</span>)
+<span class="b">print</span>(<span class="b">next</span>(g), <span class="b">list</span>(g))
+<span class="k">with</span> bloco():
+    <span class="b">print</span>(dobro(<span class="n">4</span>), fib(<span class="n">40</span>))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Usar o mesmo gerador duas vezes: na segunda ele está vazio.</p><h4 class="label mut">Sua vez</h4><p>Faça um gerador de contagem regressiva.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">def</span> regressiva(n):
+    <span class="k">while</span> n:
+        <span class="k">yield</span> n
+        n -= <span class="n">1</span>
+<span class="b">print</span>(<span class="b">list</span>(regressiva(<span class="n">3</span>)))</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/24-iteradores-geradores-decoradores-e-with.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="24">Concluí e refiz sem olhar</label></article><article class="les" id="l25"><p class="label sig">Lição 25 · Avançado</p><h3>Tipos e testes</h3><p>Dicas de tipo ajudam a ler; testes provam que funciona. O Python não obriga os tipos ao rodar.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>x: int  -&gt; str</code></td><td>anota variável e retorno</td></tr><tr><td><code>list[int] dict[str, int]</code></td><td>coleções</td></tr><tr><td><code>int | None</code></td><td>um ou outro</td></tr><tr><td><code>Callable, Any, TypedDict, Protocol</code></td><td>módulo typing</td></tr><tr><td><code>mypy / pyright</code></td><td>conferem os tipos</td></tr><tr><td><code>assert</code></td><td>falha se for falso</td></tr><tr><td><code>unittest</code></td><td>testes da biblioteca padrão</td></tr><tr><td><code>pytest</code></td><td>testes simples (instale com pip)</td></tr><tr><td><code>ruff / black</code></td><td>revisam e formatam (PEP 8)</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> unittest
+
+<span class="k">def</span> soma(a: <span class="b">int</span>, b: <span class="b">int</span> = <span class="n">0</span>) -&gt; <span class="b">int</span>:
+    <span class="k">return</span> a + b
+
+<span class="k">def</span> achar(l: <span class="b">list</span>[<span class="b">str</span>], x: <span class="b">str</span>) -&gt; <span class="b">int</span> | <span class="k">None</span>:
+    <span class="k">return</span> l.index(x) <span class="k">if</span> x <span class="k">in</span> l <span class="k">else</span> <span class="k">None</span>
+
+<span class="k">class</span> Testes(unittest.TestCase):
+    <span class="k">def</span> test_soma(self):
+        self.assertEqual(soma(<span class="n">2</span>, <span class="n">3</span>), <span class="n">5</span>)
+    <span class="k">def</span> test_achar(self):
+        self.assertIsNone(achar([], <span class="s">&quot;a&quot;</span>))
+
+<span class="k">assert</span> soma(<span class="n">1</span>, <span class="n">1</span>) == <span class="n">2</span>
+unittest.main(argv=[<span class="s">&quot;x&quot;</span>], <span class="b">exit</span>=<span class="k">False</span>)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Testar só o caso fácil. Teste vazio, zero e entrada errada.</p><h4 class="label mut">Sua vez</h4><p>Escreva dois asserts para uma função dobro.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">def</span> dobro(n): <span class="k">return</span> n * <span class="n">2</span>
+<span class="k">assert</span> dobro(<span class="n">2</span>) == <span class="n">4</span>
+<span class="k">assert</span> dobro(<span class="n">0</span>) == <span class="n">0</span></code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/25-tipos-e-testes.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="25">Concluí e refiz sem olhar</label></article><article class="les" id="l26"><p class="label sig">Lição 26 · Avançado</p><h3>Assíncrono e paralelo</h3><p>Faça várias tarefas sem ficar esperando uma de cada vez.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>async def</code></td><td>função assíncrona</td></tr><tr><td><code>await</code></td><td>espera sem travar</td></tr><tr><td><code>asyncio.run()</code></td><td>inicia</td></tr><tr><td><code>gather / TaskGroup</code></td><td>várias juntas</td></tr><tr><td><code>asyncio.timeout</code></td><td>limite de tempo (3.11+)</td></tr><tr><td><code>threading</code></td><td>bom para espera de rede e disco</td></tr><tr><td><code>multiprocessing</code></td><td>bom para contas pesadas</td></tr><tr><td><code>concurrent.futures</code></td><td>jeito simples de usar os dois</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> asyncio
+<span class="k">from</span> concurrent.futures <span class="k">import</span> ThreadPoolExecutor
+
+<span class="k">async</span> <span class="k">def</span> tarefa(nome, t):
+    <span class="k">await</span> asyncio.sleep(t)
+    <span class="k">return</span> nome
+
+<span class="k">async</span> <span class="k">def</span> main():
+    <span class="b">print</span>(<span class="k">await</span> asyncio.gather(tarefa(<span class="s">&quot;a&quot;</span>, <span class="n">0.2</span>), tarefa(<span class="s">&quot;b&quot;</span>, <span class="n">0.1</span>)))
+
+asyncio.run(main())
+<span class="k">with</span> ThreadPoolExecutor() <span class="k">as</span> ex:
+    <span class="b">print</span>(<span class="b">list</span>(ex.<span class="b">map</span>(<span class="k">lambda</span> x: x*x, [<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>])))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Usar time.sleep dentro de async: trava tudo. Use asyncio.sleep.</p><h4 class="label mut">Sua vez</h4><p>Rode três tarefas assíncronas juntas.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> asyncio
+<span class="k">async</span> <span class="k">def</span> t(n):
+    <span class="k">await</span> asyncio.sleep(<span class="n">0.1</span>)
+    <span class="k">return</span> n
+<span class="k">async</span> <span class="k">def</span> main():
+    <span class="b">print</span>(<span class="k">await</span> asyncio.gather(t(<span class="n">1</span>), t(<span class="n">2</span>), t(<span class="n">3</span>)))
+asyncio.run(main())</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/26-assincrono-e-paralelo.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="26">Concluí e refiz sem olhar</label></article><article class="les" id="l27"><p class="label sig">Lição 27 · Avançado</p><h3>Banco de dados e internet</h3><p>Guarde dados em SQLite e converse com APIs.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>sqlite3.connect</code></td><td>abre o banco</td></tr><tr><td><code>execute com ?</code></td><td>consulta segura</td></tr><tr><td><code>fetchone fetchall</code></td><td>pegam resultados</td></tr><tr><td><code>commit / with con</code></td><td>salvam</td></tr><tr><td><code>SELECT INSERT UPDATE DELETE</code></td><td>comandos SQL</td></tr><tr><td><code>urllib.request</code></td><td>acessa a web sem instalar nada</td></tr><tr><td><code>requests / httpx</code></td><td>mais fácil (pip)</td></tr><tr><td><code>FastAPI / Flask / Django</code></td><td>criar sites e APIs</td></tr><tr><td><code>pandas / matplotlib</code></td><td>dados e gráficos</td></tr><tr><td><code>os.environ</code></td><td>guarde senhas fora do código</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> sqlite3, os
+con = sqlite3.connect(<span class="s">&quot;:memory:&quot;</span>)
+<span class="k">with</span> con:
+    con.execute(<span class="s">&quot;CREATE TABLE aluno (nome TEXT, nota REAL)&quot;</span>)
+    con.execute(<span class="s">&quot;INSERT INTO aluno VALUES (?, ?)&quot;</span>, (<span class="s">&quot;Ana&quot;</span>, <span class="n">9</span>))
+    con.execute(<span class="s">&quot;UPDATE aluno SET nota = ? WHERE nome = ?&quot;</span>, (<span class="n">10</span>, <span class="s">&quot;Ana&quot;</span>))
+<span class="b">print</span>(con.execute(<span class="s">&quot;SELECT * FROM aluno&quot;</span>).fetchall())
+con.close()
+<span class="b">print</span>(os.environ.get(<span class="s">&quot;MINHA_CHAVE&quot;</span>, <span class="s">&quot;sem chave&quot;</span>))</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Montar SQL juntando texto do usuário: abre falha de SQL injection. Use ?.</p><h4 class="label mut">Sua vez</h4><p>Crie uma tabela de tarefas e insira uma.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> sqlite3
+c = sqlite3.connect(<span class="s">&quot;:memory:&quot;</span>)
+c.execute(<span class="s">&quot;CREATE TABLE t (nome TEXT)&quot;</span>)
+c.execute(<span class="s">&quot;INSERT INTO t VALUES (?)&quot;</span>, (<span class="s">&quot;estudar&quot;</span>,))
+<span class="b">print</span>(c.execute(<span class="s">&quot;SELECT * FROM t&quot;</span>).fetchall())</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/27-banco-de-dados-e-internet.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="27">Concluí e refiz sem olhar</label></article><article class="les" id="l28"><p class="label sig">Lição 28 · Avançado</p><h3>Projeto final: agenda de tarefas</h3><p>Junte tudo: repetição, condição, funções, listas, dicionários, arquivos e erros. Digite, rode e depois mude.</p>
+<h4 class="label mut">Todas as opções</h4><table><tr><td><code>Nível 1</code></td><td>adivinhe o número; calculadora; tabuada</td></tr><tr><td><code>Nível 2</code></td><td>agenda de contatos; controle de gastos em CSV</td></tr><tr><td><code>Nível 3</code></td><td>API de tarefas com banco; robô que organiza arquivos</td></tr><tr><td><code>Git</code></td><td>salve cada versão do projeto</td></tr><tr><td><code>docs.python.org/pt-br</code></td><td>documentação oficial em português</td></tr></table><h4 class="label mut">Exemplo</h4><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> json
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+ARQ = Path(<span class="s">&quot;tarefas.json&quot;</span>)
+
+<span class="k">def</span> carregar():
+    <span class="k">return</span> json.loads(ARQ.read_text(<span class="s">&quot;utf-8&quot;</span>)) <span class="k">if</span> ARQ.exists() <span class="k">else</span> []
+
+<span class="k">def</span> salvar(t):
+    ARQ.write_text(json.dumps(t, ensure_ascii=<span class="k">False</span>), <span class="s">&quot;utf-8&quot;</span>)
+
+tarefas = carregar()
+<span class="k">while</span> <span class="k">True</span>:
+    op = <span class="b">input</span>(<span class="s">&quot;[a]dicionar [l]istar [r]emover [s]air: &quot;</span>).lower()
+    match op:
+        case <span class="s">&quot;a&quot;</span>:
+            tarefas.append(<span class="b">input</span>(<span class="s">&quot;Tarefa: &quot;</span>))
+        case <span class="s">&quot;l&quot;</span>:
+            <span class="k">for</span> i, t <span class="k">in</span> <span class="b">enumerate</span>(tarefas, <span class="n">1</span>):
+                <span class="b">print</span>(i, t)
+        case <span class="s">&quot;r&quot;</span>:
+            <span class="k">try</span>:
+                n = <span class="b">int</span>(<span class="b">input</span>(<span class="s">&quot;Número: &quot;</span>))
+                <span class="k">if</span> n &lt; <span class="n">1</span>:
+                    <span class="k">raise</span> <span class="b">IndexError</span>
+                tarefas.pop(n - <span class="n">1</span>)
+            <span class="k">except</span> (<span class="b">ValueError</span>, <span class="b">IndexError</span>):
+                <span class="b">print</span>(<span class="s">&quot;Número inválido&quot;</span>)
+        case <span class="s">&quot;s&quot;</span>:
+            <span class="k">break</span>
+        case _:
+            <span class="b">print</span>(<span class="s">&quot;Opção inválida&quot;</span>)
+    salvar(tarefas)</code></pre></div>
+<p class="warn"><b>Erro comum:</b> Querer fazer tudo de uma vez. Faça uma opção, teste, siga.</p><h4 class="label mut">Sua vez</h4><p>Adivinhe o número: repita até acertar, dizendo maior ou menor.</p><details class="ex"><summary>Ver resposta</summary><div class="code"><button class="cp" type="button">Copiar</button><pre><code><span class="k">import</span> random
+alvo = random.randint(<span class="n">1</span>, <span class="n">20</span>)
+<span class="k">while</span> (n := <span class="b">int</span>(<span class="b">input</span>(<span class="s">&quot;Chute: &quot;</span>))) != alvo:
+    <span class="b">print</span>(<span class="s">&quot;maior&quot;</span> <span class="k">if</span> alvo &gt; n <span class="k">else</span> <span class="s">&quot;menor&quot;</span>)
+<span class="b">print</span>(<span class="s">&quot;Acertou!&quot;</span>)</code></pre></div></details>
+<p><a class="btn" style="margin-top:1.5rem" target="_blank" rel="noopener" href="https://colab.research.google.com/github/JornalOlhe/python-do-zero/blob/main/notebooks/28-projeto-final-agenda-de-tarefas.ipynb">Fazer exercícios no Colab ↗</a></p>
+<label class="done-l"><input type="checkbox" data-l="28">Concluí e refiz sem olhar</label></article></div></div></div></section>
+<section class="sec" id="metodo"><div class="shell"><div class="reveal reveal-split heading"><span class="rule"></span><p class="label sig">03 / Como estudar</p><h2>Repetição que fixa.</h2></div><div class="method-g"><div class="method-list" style="grid-column:1/-1;position:relative"><span class="method-rail"></span><ol><li class="method-step"><span class="method-dot"></span><p class="label sig">01</p><h3>Ler</h3><p class="d">Leia a explicação e a tabela de opções uma vez, sem decorar.</p></li><li class="method-step"><span class="method-dot"></span><p class="label sig">02</p><h3>Digitar</h3><p class="d">Digite o exemplo você mesmo. Não cole. Rode e compare.</p></li><li class="method-step"><span class="method-dot"></span><p class="label sig">03</p><h3>Mudar</h3><p class="d">Troque valores, quebre o código de propósito e leia o erro.</p></li><li class="method-step"><span class="method-dot"></span><p class="label sig">04</p><h3>Repetir</h3><p class="d">Refaça o exercício sem olhar no dia seguinte, depois de 3 e de 7 dias.</p></li></ol></div></div></div></section>
+<section class="pill-sec" id="revisao"><div class="shell"><div class="reveal l"><p class="label sig">Revisão</p><h2>Prove que aprendeu.</h2><p class="lt">Faça cada desafio sem consultar. Travou? Volte à lição indicada.</p></div><div class="r"><div class="reveal it"><span class="label sig">01</span><div><h3>Lições 1–6</h3><p>Leia dois números e mostre soma, divisão inteira e resto em uma f-string.</p></div></div><div class="reveal it"><span class="label sig">02</span><div><h3>Lições 7–10</h3><p>Mostre de 1 a 100: Fizz (múltiplo de 3), Buzz (de 5), FizzBuzz (dos dois).</p></div></div><div class="reveal it"><span class="label sig">03</span><div><h3>Lições 11–15</h3><p>Dado um texto, conte as palavras e mostre as 3 mais usadas.</p></div></div><div class="reveal it"><span class="label sig">04</span><div><h3>Lições 16–21</h3><p>Salve contatos em JSON, tratando arquivo inexistente e entrada errada.</p></div></div><div class="reveal it"><span class="label sig">05</span><div><h3>Lições 22–28</h3><p>Transforme a agenda em classes, com testes e banco SQLite.</p></div></div></div></div></section>
+<footer><div class="shell"><div class="bot"><p>Guia Python do zero</p><a href="#inicio">Voltar ao início ↑</a></div></div><p class="footer-mark" id="mark">PYTHON</p></footer></div></main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],clamp=n=>Math.min(1,Math.max(0,n));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target)}}),{threshold:.05});$$('.reveal').forEach(e=>io.observe(e));
+const hdr=$('#hdr'),sc=$('#scrub'),hero=$('#inicio');sc.style.setProperty('--n',sc.children.length);
+function tick(){const y=scrollY,m=document.documentElement.scrollHeight-innerHeight;hdr.classList.toggle('on',y>40);hdr.classList.toggle('sm',y>40);$('#bar').style.transform=`scaleX(${clamp(y/m)})`;const p=clamp(y/hero.offsetHeight);hero.style.setProperty('--hero-p',p);hero.toggleAttribute('data-away',p===1);sc.style.setProperty('--p',clamp((innerHeight*.9-sc.getBoundingClientRect().top)/(innerHeight*.5)))}
+addEventListener('scroll',()=>requestAnimationFrame(tick),{passive:true});tick();
+const mn=$('#mnav'),bg=$('#burger'),menu=o=>{mn.classList.toggle('open',o);bg.setAttribute('aria-expanded',o);bg.textContent=o?'✕':'☰';hdr.classList.toggle('on',o||scrollY>40)};bg.onclick=()=>menu(!mn.classList.contains('open'));$$('#mnav a').forEach(a=>a.onclick=()=>menu(false));
+if(innerWidth>=1024)$('#toc').open=true;
+let done=[];try{done=JSON.parse(localStorage.getItem('py-guia'))||[]}catch{}
+const boxes=$$('[data-l]'),paint=()=>{const d=boxes.filter(b=>b.checked);$('#count').textContent=d.length;$('#meter').style.width=d.length/boxes.length*100+'%';boxes.forEach(b=>$(`.toc a[href="#l${b.dataset.l}"]`).classList.toggle('done',b.checked))};
+boxes.forEach(b=>{b.checked=done.includes(b.dataset.l);b.onchange=()=>{paint();try{localStorage.setItem('py-guia',JSON.stringify(boxes.filter(x=>x.checked).map(x=>x.dataset.l)))}catch{}}});paint();
+$$('.cp').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copiado'}catch{const r=document.createRange();r.selectNodeContents(b.nextElementSibling);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Selecionado'}setTimeout(()=>b.textContent='Copiar',1500)});
+</script></body></html>
