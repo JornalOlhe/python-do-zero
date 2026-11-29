@@ -1,6 +1,6 @@
 # Corretor dos exercícios (arquivo gerado: tools/nb.py)
 import ast, asyncio, base64, builtins, contextlib, inspect, io, json, os, re, sys, tempfile, threading, time, unicodedata
-from IPython.core.magic import register_cell_magic
+from IPython import get_ipython
 _TUDO = json.loads(base64.b64decode("__DADOS__"))
 _EX, _OK = {}, set()
 
@@ -67,7 +67,7 @@ def _executar(codigo, preparo, entradas, teste):
 def _avaliar(n, codigo):
     ex = _EX[n]
     if not any(l.strip() and not l.strip().startswith("#") for l in codigo.splitlines()):
-        return False, "A célula está vazia. Escreva seu código abaixo da primeira linha."
+        return False, "A célula está vazia. Escreva seu código abaixo da pergunta."
     try:
         falta = _requisitos(codigo, ex["exigir"])
     except SyntaxError as e:
@@ -92,16 +92,19 @@ def _avaliar(n, codigo):
         return False, "O resultado bate, mas " + falta
     return True, "Funciona! Passou em todos os testes."
 
-@register_cell_magic
-def corrigir(linha, celula):
-    n = linha.strip()
-    if n not in _EX:
-        print("Use %%corrigir 1, 2 ou 3 na primeira linha.")
-        return
-    ok, msg = _avaliar(n, celula)
+def _corrigir(n, codigo):
+    ok, msg = _avaliar(n, codigo)
     _OK.add(n) if ok else _OK.discard(n)
     print(("✅ " if ok else "❌ ") + msg)
     print(f"\nPlacar: {len(_OK)}/{len(_EX)}")
+
+def _prova(linhas):
+    """Célula que começa com '# 1)' é corrigida em vez de rodar direto."""
+    import re
+    m = re.match(r"\s*#\s*(\d+)\)", linhas[0]) if linhas else None
+    if not m or m.group(1) not in _EX:
+        return linhas
+    return [f"_corrigir({m.group(1)!r}, {''.join(linhas)!r})\n"]
 
 def resposta(n):
     print(_EX[str(n)]["resposta"])
@@ -110,4 +113,7 @@ def iniciar(licao):
     _EX.clear()
     _EX.update(_TUDO[str(licao)])
     _OK.clear()
-    print("Pronto! Faça os exercícios.")
+    filtros = get_ipython().input_transformers_cleanup
+    filtros[:] = [f for f in filtros if getattr(f, "__name__", "") != "_prova"]
+    filtros.append(_prova)
+    print("Pronto! Responda as questões.")
